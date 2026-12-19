@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes:
+    light --default,
+    dark;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-brand: #4e47e5;
+  --color-brand-hover: #4039c9;
+  --color-brand-active: #3730b8;
+  --color-brand-fg: #4e47e5;
+  --color-brand-fg-hover: #3730b8;
+  --color-brand-soft: #eef2ff;
+  --color-brand-soft-hover: #e0e7ff;
+  --color-brand-border: #c7c9f9;
+  --color-nav-idle: #6b7080;
+  --color-nav-active: #6c63e0;
+  --color-board: #ecedf3;
+}
+
+:root,
+:root[data-theme="light"] {
+  --color-base-100: #ffffff;
+  --color-base-200: #f5f6fa;
+  --color-base-300: #e5e7eb;
+  --color-base-content: #111827;
+  --color-primary: #4e47e5;
+  --color-primary-content: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-base-100: #171a20;
+  --color-base-200: #0e1115;
+  --color-base-300: #292e3a;
+  --color-base-content: #e4e7eb;
+  --color-primary: #5b54ee;
+  --color-primary-content: #ffffff;
+
+  --color-brand: #5b54ee;
+  --color-brand-hover: #6c66f1;
+  --color-brand-active: #7d78f4;
+  --color-brand-fg: #a5a1ff;
+  --color-brand-fg-hover: #c4c1ff;
+  --color-brand-soft: rgb(91 84 238 / 0.16);
+  --color-brand-soft-hover: rgb(91 84 238 / 0.28);
+  --color-brand-border: rgb(129 123 255 / 0.4);
+  --color-nav-idle: #b8c0cf;
+  --color-nav-active: #a5a1ff;
+  --color-board: #12151b;
+
+  --color-gray-50: #1d2128;
+  --color-gray-100: #20242d;
+  --color-gray-200: #292e3a;
+  --color-gray-300: #353b4a;
+  --color-gray-400: #7a8294;
+  --color-gray-500: #9ba1ae;
+  --color-gray-600: #adb3bf;
+  --color-gray-700: #c1c6d0;
+  --color-gray-800: #d5d9e0;
+  --color-gray-900: #e4e7eb;
+  --color-gray-950: #f3f5f8;
+
+  --color-slate-700: #343b4a;
+  --color-slate-800: #262b36;
+  --color-slate-900: #171a20;
+  --color-slate-950: #0e1115;
+
+  --color-indigo-50: rgb(91 84 238 / 0.16);
+}
+
+:root[data-theme="dark"] .bg-base-100 {
+  background-color: var(--color-base-100);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-base-200);
+    color: var(--color-base-content);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+:root[data-theme="dark"] .swal2-popup {
+  background: var(--color-base-100) !important;
+  color: var(--color-base-content) !important;
+}
+:root[data-theme="dark"] .swal2-title,
+:root[data-theme="dark"] .swal2-html-container {
+  color: var(--color-base-content) !important;
+}
+:root[data-theme="dark"] .swal2-success-circular-line-left,
+:root[data-theme="dark"] .swal2-success-circular-line-right,
+:root[data-theme="dark"] .swal2-success-fix {
+  background: var(--color-base-100) !important;
+}
