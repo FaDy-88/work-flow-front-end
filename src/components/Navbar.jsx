@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, matchPath, useLocation } from "react-router-dom";
 import { FaRegBell, FaUserCircle } from "react-icons/fa";
 import { FiSearch, FiMenu } from "react-icons/fi";
 import logo from "../assets/Logo.jpeg";
 import NotificationsPanel from "./NotificationsPanel";
 import ThemeToggle from "./ThemeToggle";
-import { initialNotifications } from "../data/notifications";
+import { api } from "../services/api";
 import useRoleBase from "../hooks/useRoleBase";
 import { focusRing } from "../styles/ui";
 
@@ -31,18 +31,37 @@ function Navbar({ onMenuClick }) {
   const base = useRoleBase();
   const currentPage = pageTitles.find(({ path }) => matchPath(path, pathname));
 
-  const [notifications, setNotifications] = useState(initialNotifications);
+  const [notifications, setNotifications] = useState([]);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const markRead = (id) =>
+  useEffect(() => {
+    const load = () =>
+      api
+        .get("/notifications")
+        .then((res) =>
+          setNotifications(
+            res.data.map((n) => ({ ...n, time: new Date(n.createdAt).toLocaleString() })),
+          ),
+        )
+        .catch((err) => console.error(err.message));
+    load();
+    const timer = setInterval(load, 30000);
+    return () => clearInterval(timer);
+  }, [pathname]);
+
+  const markRead = (id) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
     );
+    api.patch(`/notifications/${id}/read`, {}).catch((err) => console.error(err.message));
+  };
 
-  const markAllRead = () =>
+  const markAllRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    api.patch("/notifications/read-all", {}).catch((err) => console.error(err.message));
+  };
 
   return (
     <nav className="relative flex h-16 items-center justify-between gap-2 bg-base-100 px-5 lg:px-6">
