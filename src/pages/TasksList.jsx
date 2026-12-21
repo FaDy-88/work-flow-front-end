@@ -70,7 +70,7 @@ const TasksList = () => {
         const [tasksRes, projectsRes, usersRes] = await Promise.all([
           api.get("/tasks"),
           api.get("/projects").catch(() => ({ data: [] })),
-          api.get("/users").catch(() => null),
+          api.get("/users?limit=100").catch(() => null),
         ]);
 
         if (!isMounted) return;

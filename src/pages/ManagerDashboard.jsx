@@ -1,4 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import CreateTaskModal from "../components/tasks/CreateTaskModal";
+import { useAuth } from "../context/AuthContext";
+import { useTasks } from "../context/TasksContext";
+import { api } from "../services/api";
+import { formatDate, isOverdue } from "../data/tasks";
+import { getInitials } from "../utils/initials";
+import confirmDeleteTask from "../utils/confirmDeleteTask";
 import { Link } from "react-router-dom";
 import { FiPlus, FiEye, FiEdit2, FiTrash2 } from "react-icons/fi";
 import CreateProjectModal from "../components/projects/CreateProjectModal";
@@ -9,127 +16,6 @@ import {
   pillActive,
   pillIdle,
 } from "../styles/ui";
-
-const stats = [
-  {
-    label: "Active Projects",
-    value: "8",
-    valueColor: "text-gray-900",
-    note: "2 due this month",
-    noteColor: "text-gray-500",
-  },
-  {
-    label: "Open Tasks",
-    value: "46",
-    valueColor: "text-gray-900",
-    note: "12 due this week",
-    noteColor: "text-gray-500",
-  },
-  {
-    label: "Completed This Week",
-    value: "19",
-    valueColor: "text-green-600 dark:text-green-400",
-    note: "+24% vs last week",
-    noteColor: "text-gray-500",
-  },
-  {
-    label: "Overdue",
-    value: "4",
-    valueColor: "dark:text-red-400 dark:text-red-400",
-    note: "Needs attention",
-    noteColor: "text-gray-500",
-  },
-];
-
-const people = {
-  Sara: { initials: "SM", color: "bg-indigo-500" },
-  Omar: { initials: "OK", color: "bg-sky-500" },
-  Ahmed: { initials: "AY", color: "bg-emerald-500" },
-  Mona: { initials: "MA", color: "bg-pink-500" },
-  Laila: { initials: "LT", color: "bg-violet-500" },
-  Khaled: { initials: "KH", color: "bg-indigo-600" },
-};
-
-const tasks = [
-  {
-    id: "WF-142",
-    title: "Product page layout",
-    project: "Docan Shop",
-    assignee: "Sara",
-    priority: "High",
-    status: "In Progress",
-    due: "Nov 18",
-  },
-  {
-    id: "WF-143",
-    title: "Cart & checkout flow",
-    project: "Docan Shop",
-    assignee: "Ahmed",
-    priority: "Urgent",
-    status: "Review",
-    due: "Nov 12",
-  },
-  {
-    id: "WF-151",
-    title: "Payment API review",
-    project: "Nile Pay",
-    assignee: "Mona",
-    priority: "High",
-    status: "In Progress",
-    due: "Nov 13",
-  },
-  {
-    id: "WF-157",
-    title: "Leave form validation",
-    project: "HR Portal",
-    assignee: "Sara",
-    priority: "Medium",
-    status: "To Do",
-    due: "Nov 20",
-  },
-  {
-    id: "WF-160",
-    title: "Responsive navbar",
-    project: "Docan Shop",
-    assignee: "Omar",
-    priority: "Medium",
-    status: "Completed",
-    due: "Nov 6",
-  },
-  {
-    id: "WF-164",
-    title: "Style guide document",
-    project: "Brand Refresh",
-    assignee: "Khaled",
-    priority: "Low",
-    status: "Completed",
-    due: "Nov 4",
-  },
-];
-
-const employees = [
-  {
-    name: "Sara Mostafa",
-    job: "Frontend Developer",
-    role: "Employee",
-    key: "Sara",
-  },
-  { name: "Omar Khaled", job: "Project Manager", role: "Manager", key: "Omar" },
-  { name: "Ahmed Youssef", job: "UI Designer", role: "Employee", key: "Ahmed" },
-  {
-    name: "Mona Adel",
-    job: "Backend Developer",
-    role: "Employee",
-    key: "Mona",
-  },
-  { name: "Laila Tarek", job: "QA Engineer", role: "Employee", key: "Laila" },
-  {
-    name: "Khaled Hany",
-    job: "Business Analyst",
-    role: "Employee",
-    key: "Khaled",
-  },
-];
 
 const priorityStyles = {
   Urgent: "bg-red-100 dark:text-red-400 dark:bg-red-500/15 dark:text-red-300",
@@ -165,12 +51,10 @@ const iconView = `${iconBtn} border-gray-200 bg-base-100 text-gray-700 hover:bor
 const iconEdit = `${iconBtn} border-brand-border bg-base-100 text-brand-fg hover:border-brand hover:bg-brand-soft active:bg-brand-soft-hover`;
 const iconDelete = `${iconBtn} border-red-200 bg-red-50 text-red-500 hover:border-red-300 hover:bg-red-100 active:bg-red-200 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:border-red-400/50 dark:hover:bg-red-500/20 dark:active:bg-red-500/30`;
 
-function Avatar({ person }) {
+function Avatar({ name = "?" }) {
   return (
-    <span
-      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${person.color}`}
-    >
-      {person.initials}
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-[11px] font-bold text-white">
+      {getInitials(name)}
     </span>
   );
 }
@@ -195,27 +79,30 @@ function StatusBadge({ value }) {
   );
 }
 
-function TaskActions({ task }) {
+function TaskActions({ task, onDelete }) {
   return (
     <div className="flex shrink-0 items-center gap-1.5">
       <Link
-        to={`/manager/tasks/${task.id}`}
+        to={`/manager/tasks/${task.code}`}
         aria-label={`View ${task.title}`}
         className={iconView}
       >
         <FiEye size={15} />
       </Link>
-      <button
-        type="button"
+      <Link
+        to={`/manager/tasks/${task.code}`}
         aria-label={`Edit ${task.title}`}
         className={iconEdit}
       >
         <FiEdit2 size={15} />
-      </button>
+      </Link>
       <button
         type="button"
         aria-label={`Delete ${task.title}`}
         className={iconDelete}
+        onClick={async () => {
+          if (await confirmDeleteTask(task)) onDelete(task.id);
+        }}
       >
         <FiTrash2 size={15} />
       </button>
@@ -224,8 +111,52 @@ function TaskActions({ task }) {
 }
 
 function ManagerDashboard() {
+  const { user } = useAuth();
+  const { tasks: allTasks, projects, members, addTask, deleteTask } = useTasks();
   const [filter, setFilter] = useState("all");
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [dashboard, setDashboard] = useState(null);
+  const [pendingLeaves, setPendingLeaves] = useState(0);
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    api
+      .get("/dashboard/manager")
+      .then((res) => setDashboard(res.data))
+      .catch((err) => console.error(err.message));
+    api
+      .get("/leaves?status=Pending")
+      .then((res) => setPendingLeaves(res.meta.total))
+      .catch((err) => console.error(err.message));
+  }, [allTasks, reload]);
+
+  const overdueTasks = allTasks.filter(isOverdue);
+  const tasks = (filter === "overdue" ? overdueTasks : [...allTasks].reverse())
+    .slice(0, 6)
+    .map((t) => ({ ...t, due: t.dueDate ? formatDate(t.dueDate) : "-" }));
+  const employees = dashboard?.employees.items ?? [];
+
+  const d = dashboard?.stats ?? {};
+  const change = d.completedChangePercent;
+  const card = (label, value, note, valueColor = "text-gray-900") => ({
+    label,
+    value: value ?? "-",
+    note,
+    valueColor,
+    noteColor: "text-gray-500",
+  });
+  const stats = [
+    card("Active Projects", d.activeProjects, `${d.projectsDueThisMonth ?? 0} due this month`),
+    card("Open Tasks", d.openTasks, `${d.tasksDueThisWeek ?? 0} due this week`),
+    card(
+      "Completed This Week",
+      d.completedThisWeek,
+      change == null ? "No data for last week" : `${change > 0 ? "+" : ""}${change}% vs last week`,
+      "text-green-600 dark:text-green-400",
+    ),
+    card("Overdue", d.overdue, "Needs attention", "text-red-500"),
+  ];
 
   const pillClass = (name) =>
     `${pillBase} ${filter === name ? pillActive : pillIdle}`;
@@ -235,10 +166,10 @@ function ManagerDashboard() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold leading-tight text-gray-900">
-            Good morning, Omar
+            Welcome, {user?.name}
           </h1>
           <p className="text-sm text-gray-500">
-            Wednesday, 11 November 2026 · 3 leave requests to review
+            {new Date().toLocaleDateString("en-GB", { dateStyle: "full" })} · {pendingLeaves} leave requests to review
           </p>
         </div>
         <div>
@@ -276,21 +207,21 @@ function ManagerDashboard() {
                 onClick={() => setFilter("all")}
                 className={pillClass("all")}
               >
-                All 46
+                All {allTasks.length}
               </button>
               <button
                 type="button"
                 onClick={() => setFilter("overdue")}
                 className={pillClass("overdue")}
               >
-                Overdue 4
+                Overdue {overdueTasks.length}
               </button>
             </div>
             <div className="flex items-center gap-4">
               <Link to="/manager/tasks" className={linkClass}>
                 View all →
               </Link>
-              <button type="button" className={`${btnPrimary} px-4 py-2.5`}>
+              <button type="button" onClick={() => setIsTaskModalOpen(true)} className={`${btnPrimary} px-4 py-2.5`}>
                 <FiPlus size={16} strokeWidth={3} />
                 Add new task
               </button>
@@ -328,7 +259,7 @@ function ManagerDashboard() {
                     </td>
                     <td className="px-2 py-2.5">
                       <div className="flex items-center gap-2">
-                        <Avatar person={people[task.assignee]} />
+                        <Avatar name={task.assignee} />
                         <span className="text-[15px] font-semibold text-gray-900">
                           {task.assignee}
                         </span>
@@ -345,7 +276,7 @@ function ManagerDashboard() {
                     </td>
                     <td className="py-2.5 pl-2">
                       <div className="flex justify-end">
-                        <TaskActions task={task} />
+                        <TaskActions task={task} onDelete={deleteTask} />
                       </div>
                     </td>
                   </tr>
@@ -372,14 +303,14 @@ function ManagerDashboard() {
                     <StatusBadge value={task.status} />
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500">
-                    <Avatar person={people[task.assignee]} />
+                    <Avatar name={task.assignee} />
                     <span className="font-semibold text-gray-900">
                       {task.assignee}
                     </span>
                     <span>· Due {task.due}</span>
                   </div>
                 </div>
-                <TaskActions task={task} />
+                <TaskActions task={task} onDelete={deleteTask} />
               </li>
             ))}
           </ul>
@@ -392,7 +323,7 @@ function ManagerDashboard() {
                 Employees
               </h2>
               <span className="rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-sm font-medium text-brand-fg">
-                42 total
+                {dashboard?.employees.total ?? 0} total
               </span>
             </div>
             <Link to="/manager/employees" className={`shrink-0 ${linkClass}`}>
@@ -409,13 +340,13 @@ function ManagerDashboard() {
               <span className="w-8 text-center">View</span>
             </div>
 
-            {employees.map(({ name, job, role, key }) => (
+            {employees.map(({ id, name, jobTitle: job, role }) => (
               <div
-                key={name}
+                key={id}
                 className="flex items-center gap-2 border-t border-gray-100 py-2.5"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                  <Avatar person={people[key]} />
+                  <Avatar name={name} />
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold leading-tight text-gray-900">
                       {name}
@@ -455,7 +386,20 @@ function ManagerDashboard() {
       </div>
 
       {isProjectModalOpen && (
-        <CreateProjectModal onClose={() => setIsProjectModalOpen(false)} />
+        <CreateProjectModal
+          users={members}
+          onClose={() => setIsProjectModalOpen(false)}
+          onSave={() => setReload((n) => n + 1)}
+        />
+      )}
+
+      {isTaskModalOpen && (
+        <CreateTaskModal
+          projects={projects}
+          members={members}
+          onClose={() => setIsTaskModalOpen(false)}
+          onSave={addTask}
+        />
       )}
     </div>
   );

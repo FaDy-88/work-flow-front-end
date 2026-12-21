@@ -66,7 +66,7 @@ const ProjectsList = () => {
 
         const [projectsRes, usersRes] = await Promise.all([
           api.get("/projects"),
-          api.get("/users").catch((err) => {
+          api.get("/users?limit=100").catch((err) => {
             console.warn("GET /users failed:", err.message);
             return null;
           }),
