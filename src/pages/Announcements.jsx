@@ -1,65 +1,54 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Swal from "sweetalert2";
+import { api } from "../services/api";
+import { formatLongDate, formatShortDate } from "../utils/dateText";
+import { getInitials } from "../utils/initials";
 import { FiPlus } from "react-icons/fi";
 import AnnouncementCard from "../components/announcements/AnnouncementCard";
 import AnnouncementDetails from "../components/announcements/AnnouncementDetails";
 import CreateAnnouncementModal from "../components/announcements/CreateAnnouncementModal";
 
-const INITIAL_ANNOUNCEMENTS = [
-  {
-    id: 1,
-    title: "Office closed for National Day",
-    category: "HR",
-    author: "Nour Hassan",
-    avatar: { initials: "NH", bgColor: "bg-indigo-600" },
-    date: "Nov 8",
-    fullDate: "Nov 8, 2026",
-    isImportant: true,
-    excerpt:
-      "The office will be closed on Dec 6 and reopen the following day. Remote work is optional.",
-    content:
-      "Dear team, the office will be closed on Sunday, Dec 6 for National Day and reopen on Monday.\nPlease make sure deadlines falling on that date are reassigned.",
-  },
-  {
-    id: 2,
-    title: "Q4 planning kickoff meeting",
-    category: "Management",
-    author: "Omar Khaled",
-    avatar: { initials: "AY", bgColor: "bg-emerald-500" },
-    date: "Nov 6",
-    fullDate: "Nov 6, 2026",
-    isImportant: false,
-    excerpt:
-      "Join us Sunday at 10:00 to review quarterly goals and project priorities.",
-    content:
-      "Join us Sunday at 10:00 in the main meeting room (or via Google Meet) to review quarterly goals, sprint velocity, and upcoming project priorities for Q4.",
-  },
-  {
-    id: 3,
-    title: "New leave request process",
-    category: "HR",
-    author: "Nour Hassan",
-    avatar: { initials: "MA", bgColor: "bg-pink-500" },
-    date: "Oct 20",
-    fullDate: "Oct 20, 2026",
-    isImportant: false,
-    excerpt:
-      "Leave requests are now submitted directly through WorkFlow and approved by your manager.",
-    content:
-      "Leave requests are now submitted directly through WorkFlow and approved by your manager. You can track your annual, sick, and emergency balances from the My Leave Requests tab.",
-  },
-];
+const toItem = (a) => {
+  const author = a.author?.name ?? "Unknown";
+  const day = a.createdAt.slice(0, 10);
+  const audience = a.department === "All" ? "All employees" : a.department;
+  return {
+    id: a.id,
+    title: a.title,
+    content: a.content,
+    isImportant: a.isImportant,
+    audience,
+    category: audience === "All employees" ? "HR" : audience,
+    author,
+    avatar: { initials: getInitials(author), bgColor: "bg-indigo-600" },
+    date: formatShortDate(day),
+    fullDate: formatLongDate(day),
+    excerpt: a.content.slice(0, 110),
+  };
+};
 
-const Announcements = ({
-  currentUser = {
-    name: "Nour Hassan",
-    role: "Admin",
-    avatar: { initials: "NH", bgColor: "bg-indigo-600" },
-  },
-}) => {
-  const [announcements, setAnnouncements] = useState(INITIAL_ANNOUNCEMENTS);
-  const [selectedId, setSelectedId] = useState(
-    INITIAL_ANNOUNCEMENTS[0]?.id || null,
-  );
+const showError = (err) => Swal.fire("Error", err.message, "error");
+
+const Announcements = ({ currentUser }) => {
+  const [announcements, setAnnouncements] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+
+  const loadAnnouncements = () =>
+    api
+      .get("/announcements?limit=100")
+      .then((res) => {
+        const items = res.data.map(toItem);
+        setAnnouncements(items);
+        setSelectedId((id) =>
+          items.some((item) => item.id === id) ? id : (items[0]?.id ?? null),
+        );
+      })
+      .catch(showError);
+
+  useEffect(() => {
+    loadAnnouncements();
+  }, []);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [mobileShowDetails, setMobileShowDetails] = useState(false);
@@ -74,30 +63,35 @@ const Announcements = ({
     setMobileShowDetails(true);
   };
 
-  const handleSaveAnnouncement = (savedItem) => {
-    setAnnouncements((prev) => {
-      const exists = prev.some((item) => item.id === savedItem.id);
-      const updated = exists
-        ? prev.map((item) => (item.id === savedItem.id ? savedItem : item))
-        : [savedItem, ...prev];
-
-      return [...updated].sort(
-        (a, b) => Number(b.isImportant) - Number(a.isImportant),
-      );
-    });
-    setSelectedId(savedItem.id);
+  const handleSaveAnnouncement = async (item) => {
+    if (item.status === "draft") {
+      Swal.fire("Drafts are not supported yet", "", "info");
+      return;
+    }
+    const body = {
+      title: item.title,
+      content: item.content,
+      isImportant: item.isImportant,
+      department: item.audience === "All employees" ? "All" : item.audience,
+    };
+    try {
+      if (editingItem) await api.patch(`/announcements/${editingItem.id}`, body);
+      else await api.post("/announcements", body);
+      await loadAnnouncements();
+    } catch (err) {
+      showError(err);
+    }
     setEditingItem(null);
   };
 
-  const handleDeleteAnnouncement = (id) => {
-    setAnnouncements((prev) => {
-      const filtered = prev.filter((item) => item.id !== id);
-      if (selectedId === id) {
-        setSelectedId(filtered[0]?.id || null);
-        setMobileShowDetails(false);
-      }
-      return filtered;
-    });
+  const handleDeleteAnnouncement = async (id) => {
+    try {
+      await api.delete(`/announcements/${id}`);
+      setMobileShowDetails(false);
+      await loadAnnouncements();
+    } catch (err) {
+      showError(err);
+    }
   };
 
   const handleOpenCreate = () => {

@@ -1,133 +1,63 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../services/api";
+import { formatShortDate } from "../utils/dateText";
+import { getInitials } from "../utils/initials";
 import { FiPlus } from "react-icons/fi";
 import Swal from "sweetalert2";
 import LeaveRequestsTable from "../components/leave/LeaveRequestsTable";
 import RequestLeaveModal from "../components/leave/RequestLeaveModal";
 import RejectLeaveModal from "../components/leave/RejectLeaveModal";
 
-const EMPLOYEE_INITIAL_REQUESTS = [
-  {
-    id: 1,
-    employee: "Sara Mostafa",
-    avatar: { initials: "SM", bgColor: "bg-indigo-600" },
-    leaveType: "Annual leave",
-    startDate: "Nov 22",
-    endDate: "Nov 29",
-    submitted: "Nov 9",
-    status: "Pending",
-  },
-  {
-    id: 2,
-    employee: "Sara Mostafa",
-    avatar: { initials: "SM", bgColor: "bg-indigo-600" },
-    leaveType: "Sick leave",
-    startDate: "Jun 12",
-    endDate: "Jun 12",
-    submitted: "Jun 11",
-    status: "Approved",
-  },
-  {
-    id: 3,
-    employee: "Sara Mostafa",
-    avatar: { initials: "SM", bgColor: "bg-indigo-600" },
-    leaveType: "Annual leave",
-    startDate: "Aug 4",
-    endDate: "Aug 8",
-    submitted: "Jul 20",
-    status: "Approved",
-  },
-  {
-    id: 4,
-    employee: "Sara Mostafa",
-    avatar: { initials: "SM", bgColor: "bg-indigo-600" },
-    leaveType: "Emergency",
-    startDate: "Mar 2",
-    endDate: "Mar 2",
-    submitted: "Mar 2",
-    status: "Rejected",
-  },
-];
+const LABELS = {
+  Annual: "Annual leave",
+  Sick: "Sick leave",
+  Emergency: "Emergency",
+  Unpaid: "Unpaid leave",
+};
 
-const TEAM_INITIAL_REQUESTS = [
-  {
-    id: 101,
-    employee: "Mona Adel",
-    avatar: { initials: "MA", bgColor: "bg-pink-500" },
-    leaveType: "Sick leave",
-    startDate: "Nov 3",
-    endDate: "Nov 5",
-    submitted: "Nov 2",
-    status: "Approved",
-  },
-  {
-    id: 102,
-    employee: "Laila Tarek",
-    avatar: { initials: "LT", bgColor: "bg-amber-500" },
-    leaveType: "Annual leave",
-    startDate: "Nov 22",
-    endDate: "Nov 29",
-    submitted: "Nov 9",
-    status: "Pending",
-  },
-  {
-    id: 103,
-    employee: "Sara Mostafa",
-    avatar: { initials: "SM", bgColor: "bg-indigo-600" },
-    leaveType: "Emergency",
-    startDate: "Nov 16",
-    endDate: "Nov 16",
-    submitted: "Nov 10",
-    status: "Pending",
-  },
-  {
-    id: 104,
-    employee: "Ahmed Youssef",
-    avatar: { initials: "AY", bgColor: "bg-emerald-500" },
-    leaveType: "Annual leave",
-    startDate: "Dec 1",
-    endDate: "Dec 5",
-    submitted: "Nov 7",
-    status: "Rejected",
-  },
-  {
-    id: 105,
-    employee: "Rana Fathy",
-    avatar: { initials: "RF", bgColor: "bg-sky-500" },
-    leaveType: "Sick leave",
-    startDate: "Nov 12",
-    endDate: "Nov 13",
-    submitted: "Nov 11",
-    status: "Pending",
-  },
-];
+const shortDate = (value) => formatShortDate(value.slice(0, 10));
 
-const LeaveRequests = ({
-  currentUser = {
-    name: "Omar Khaled",
-    role: "Manager",
-    avatar: { initials: "OK", bgColor: "bg-indigo-600" },
-  },
-}) => {
+const toRequest = (l) => ({
+  id: l.id,
+  employee: l.employee?.name ?? "Unknown",
+  avatar: { initials: getInitials(l.employee?.name ?? "?"), bgColor: "bg-indigo-600" },
+  leaveType: LABELS[l.type],
+  startDate: shortDate(l.startDate),
+  endDate: shortDate(l.endDate),
+  submitted: shortDate(l.createdAt),
+  status: l.status,
+  reason: l.reason,
+  rejectionReason: l.rejectionReason,
+});
+
+const showError = (err) => Swal.fire("Error", err.message, "error");
+
+const LeaveRequests = ({ currentUser }) => {
   const isReviewer =
     currentUser.role === "Manager" || currentUser.role === "Admin";
 
-  const [requests, setRequests] = useState(
-    isReviewer ? TEAM_INITIAL_REQUESTS : EMPLOYEE_INITIAL_REQUESTS,
-  );
+  const [requests, setRequests] = useState([]);
+
+  const loadRequests = () =>
+    api
+      .get("/leaves?limit=100")
+      .then((res) => setRequests(res.data.map(toRequest)))
+      .catch(showError);
+
+  useEffect(() => {
+    loadRequests();
+  }, []);
+
+  const balance = (key) => currentUser.leaveBalance?.[key] ?? { total: 0, used: 0 };
+  const annual = balance("annual");
+  const sick = balance("sick");
   const [activeTab, setActiveTab] = useState(isReviewer ? "Pending" : "All");
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [rejectingItem, setRejectingItem] = useState(null);
 
   const pendingCount = requests.filter((r) => r.status === "Pending").length;
-  const approvedCount =
-    (isReviewer ? 14 : 2) +
-    requests.filter(
-      (r) => r.status === "Approved" && ![2, 3, 101].includes(r.id),
-    ).length;
-  const rejectedCount =
-    (isReviewer ? 3 : 1) +
-    requests.filter((r) => r.status === "Rejected" && ![4, 104].includes(r.id))
-      .length;
+  const approvedCount = requests.filter((r) => r.status === "Approved").length;
+  const rejectedCount = requests.filter((r) => r.status === "Rejected").length;
 
   const filteredRequests = requests.filter((item) => {
     if (!isReviewer) return true;
@@ -136,50 +66,38 @@ const LeaveRequests = ({
     return true;
   });
 
-  const handleAddRequest = (newReq) => {
-    setRequests((prev) => [newReq, ...prev]);
-    Swal.fire({
-      title: "Request submitted!",
-      text: "Your leave request has been sent for review.",
-      icon: "success",
-      timer: 1400,
-      showConfirmButton: false,
-    });
+  const send = async (request, title) => {
+    try {
+      await request;
+      await loadRequests();
+      Swal.fire({ title, icon: "success", timer: 1200, showConfirmButton: false });
+    } catch (err) {
+      showError(err);
+    }
   };
 
-  const handleApprove = (id) => {
-    setRequests((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, status: "Approved" } : item,
-      ),
+  const handleAddRequest = (r) =>
+    send(
+      api.post("/leaves", {
+        type: Object.keys(LABELS).find((key) => LABELS[key] === r.leaveType),
+        startDate: r.startDate,
+        endDate: r.endDate,
+        reason: r.reason,
+      }),
+      "Request submitted!",
     );
-    Swal.fire({
-      title: "Approved",
-      icon: "success",
-      timer: 1100,
-      showConfirmButton: false,
-    });
-  };
 
-  const handleConfirmReject = (id, reason) => {
-    setRequests((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, status: "Rejected", rejectionReason: reason }
-          : item,
-      ),
+  const handleApprove = (id) =>
+    send(api.patch(`/leaves/${id}/review`, { status: "Approved" }), "Approved");
+
+  const handleConfirmReject = (id, rejectionReason) =>
+    send(
+      api.patch(`/leaves/${id}/review`, { status: "Rejected", rejectionReason }),
+      "Request rejected",
     );
-    Swal.fire({
-      title: "Request rejected",
-      icon: "info",
-      timer: 1200,
-      showConfirmButton: false,
-    });
-  };
 
-  const handleCancelRequest = (id) => {
-    setRequests((prev) => prev.filter((item) => item.id !== id));
-  };
+  const handleCancelRequest = (id) =>
+    send(api.delete(`/leaves/${id}`), "Request cancelled");
 
   return (
     <div className="text-slate-900 dark:text-slate-100">
@@ -247,10 +165,10 @@ const LeaveRequests = ({
                 Annual Leave
               </p>
               <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                14 days
+                {annual.total - annual.used} days
               </p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                of 21 remaining
+                of {annual.total} remaining
               </p>
             </div>
 
@@ -259,10 +177,10 @@ const LeaveRequests = ({
                 Sick Leave
               </p>
               <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                8 days
+                {sick.total - sick.used} days
               </p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                of 10 remaining
+                of {sick.total} remaining
               </p>
             </div>
 

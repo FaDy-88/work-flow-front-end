@@ -1,107 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../services/api";
+import { formatLongDate, toISODate } from "../utils/dateText";
+import { getInitials } from "../utils/initials";
 import { FiPlus, FiSearch, FiX } from "react-icons/fi";
 import Swal from "sweetalert2";
 import EmployeesTable from "../components/EmployeesManagement/EmployeesTable";
 import EmployeeFormModal from "../components/EmployeesManagement/EmployeeFormModal";
 import ChangeRoleModal from "../components/EmployeesManagement/ChangeRoleModal";
 
-const INITIAL_EMPLOYEES = [
-  {
-    id: 1,
-    name: "Sara Mostafa",
-    avatar: { initials: "SM", bgColor: "bg-indigo-600" },
-    jobTitle: "Frontend Developer",
-    department: "Engineering",
-    email: "sara.mostafa@nilesoft.com",
-    role: "Employee",
-    status: "Active",
-    phone: "+20 100 555 0142",
-    startDate: "Mar 3, 2025",
-  },
-  {
-    id: 2,
-    name: "Omar Khaled",
-    avatar: { initials: "OK", bgColor: "bg-sky-600" },
-    jobTitle: "Project Manager",
-    department: "Delivery",
-    email: "omar.khaled@nilesoft.com",
-    role: "Manager",
-    status: "Active",
-    phone: "+20 100 555 0190",
-    startDate: "Jan 12, 2025",
-  },
-  {
-    id: 3,
-    name: "Ahmed Youssef",
-    avatar: { initials: "AY", bgColor: "bg-emerald-600" },
-    jobTitle: "UI Designer",
-    department: "Design",
-    email: "ahmed.youssef@nilesoft.com",
-    role: "Employee",
-    status: "Active",
-    phone: "+20 100 555 0177",
-    startDate: "Apr 1, 2025",
-  },
-  {
-    id: 4,
-    name: "Mona Adel",
-    avatar: { initials: "MA", bgColor: "bg-pink-600" },
-    jobTitle: "Backend Developer",
-    department: "Engineering",
-    email: "mona.adel@nilesoft.com",
-    role: "Employee",
-    status: "On Leave",
-    phone: "+20 100 555 0125",
-    startDate: "Feb 18, 2025",
-  },
-  {
-    id: 5,
-    name: "Laila Tarek",
-    avatar: { initials: "LT", bgColor: "bg-amber-600" },
-    jobTitle: "QA Engineer",
-    department: "Quality",
-    email: "laila.tarek@nilesoft.com",
-    role: "Employee",
-    status: "Active",
-    phone: "+20 100 555 0161",
-    startDate: "May 10, 2025",
-  },
-  {
-    id: 6,
-    name: "Khaled Hany",
-    avatar: { initials: "KH", bgColor: "bg-slate-600" },
-    jobTitle: "Business Analyst",
-    department: "Delivery",
-    email: "khaled.hany@nilesoft.com",
-    role: "Employee",
-    status: "Inactive",
-    phone: "+20 100 555 0133",
-    startDate: "Dec 5, 2024",
-  },
-  {
-    id: 7,
-    name: "Nour Hassan",
-    avatar: { initials: "NH", bgColor: "bg-violet-600" },
-    jobTitle: "System Administrator",
-    department: "IT",
-    email: "nour.hassan@nilesoft.com",
-    role: "Admin",
-    status: "Active",
-    phone: "+20 100 555 0101",
-    startDate: "Nov 1, 2024",
-  },
-];
+const toEmployee = (u) => ({
+  ...u,
+  jobTitle: u.jobTitle || "",
+  startDate: u.startDate ? formatLongDate(u.startDate.slice(0, 10)) : "",
+  avatar: { initials: getInitials(u.name), bgColor: "bg-indigo-600" },
+});
 
-const EmployeesMangement = ({
-  currentUser = {
-    name: "Nour Hassan",
-    role: "Admin",
-    avatar: { initials: "NH", bgColor: "bg-violet-600" },
-  },
-}) => {
+const showError = (err) => Swal.fire("Error", err.message, "error");
+
+const EmployeesMangement = ({ currentUser }) => {
   const isAdmin = currentUser.role === "Admin";
 
-  const [employees, setEmployees] = useState(INITIAL_EMPLOYEES);
+  const [employees, setEmployees] = useState([]);
+
+  const loadEmployees = () =>
+    api
+      .get("/users?limit=100")
+      .then((res) => setEmployees(res.data.map(toEmployee)))
+      .catch(showError);
+
+  useEffect(() => {
+    loadEmployees();
+  }, []);
   const [searchQuery, setSearchQuery] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [roleFilter, setRoleFilter] = useState("All");
@@ -130,66 +59,52 @@ const EmployeesMangement = ({
     return matchesSearch && matchesDept && matchesRole && matchesStatus;
   });
 
-  const handleSaveEmployee = (savedEmp) => {
-    setEmployees((prev) => {
-      const exists = prev.some((e) => e.id === savedEmp.id);
-      if (exists) {
-        return prev.map((e) => (e.id === savedEmp.id ? savedEmp : e));
+  const handleSaveEmployee = async (emp) => {
+    const { name, email, jobTitle, department, role, status, phone } = emp;
+    const body = {
+      name, email, jobTitle, department, status, phone,
+      startDate: toISODate(emp.startDate),
+    };
+    try {
+      if (formModalState.mode === "edit") {
+        await api.patch(`/users/${emp.id}`, body);
+        if (role !== formModalState.employee.role) {
+          await api.patch(`/users/${emp.id}/role`, { role });
+        }
+        Swal.fire("Employee updated", "", "success");
+      } else {
+        const res = await api.post("/users", { ...body, role });
+        Swal.fire("Employee created", `Temporary password: ${res.temporaryPassword}`, "success");
       }
-      return [savedEmp, ...prev];
-    });
-
-    Swal.fire({
-      title:
-        formModalState.mode === "edit" ? "Employee updated" : "Employee added",
-      icon: "success",
-      timer: 1300,
-      showConfirmButton: false,
-    });
+    } catch (err) {
+      showError(err);
+    }
+    loadEmployees();
   };
 
-  const handleSaveRole = (employeeId, newRole) => {
-    setEmployees((prev) =>
-      prev.map((emp) =>
-        emp.id === employeeId ? { ...emp, role: newRole } : emp,
-      ),
-    );
-
-    Swal.fire({
-      title: "Role updated",
-      text: `Role changed to ${newRole}.`,
-      icon: "success",
-      timer: 1300,
-      showConfirmButton: false,
-    });
+  const handleSaveRole = async (id, role) => {
+    try {
+      await api.patch(`/users/${id}/role`, { role });
+      await loadEmployees();
+    } catch (err) {
+      showError(err);
+    }
   };
 
-  const handleDeactivateEmployee = (emp) => {
-    Swal.fire({
+  const handleDeactivateEmployee = async (emp) => {
+    const result = await Swal.fire({
       title: "Deactivate employee?",
       text: `${emp.name} will be marked as Inactive.`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ef4444",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Yes, deactivate",
-      cancelButtonText: "Cancel",
-      reverseButtons: true,
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setEmployees((prev) =>
-          prev.map((item) =>
-            item.id === emp.id ? { ...item, status: "Inactive" } : item,
-          ),
-        );
-        Swal.fire({
-          title: "Deactivated",
-          icon: "success",
-          timer: 1200,
-          showConfirmButton: false,
-        });
-      }
     });
+    if (!result.isConfirmed) return;
+    try {
+      await api.patch(`/users/${emp.id}/deactivate`, {});
+      await loadEmployees();
+    } catch (err) {
+      showError(err);
+    }
   };
 
   const handleResetFilters = () => {

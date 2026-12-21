@@ -1,239 +1,96 @@
+import { createContext, useEffect, useState } from "react";
+import Swal from "sweetalert2";
 import AdminOverview from "./adminDashboardComponents/AdminOverview";
 import OverviewCards from "./adminDashboardComponents/OverviewCards";
 import Insights from "./adminDashboardComponents/Insights";
 import RecentActivity from "./adminDashboardComponents/RecentActivity";
-import { createContext } from "react";
-import { useState } from "react";
-import { useEffect } from "react";
-import AddEmployeeModal from "./../components/employees/AddEmployeeModal";
-import CreateAnnouncementModal from "./../components/announcements/CreateAnnouncementModal";
+import AddEmployeeModal from "../components/employees/AddEmployeeModal";
+import CreateAnnouncementModal from "../components/announcements/CreateAnnouncementModal";
+import { api } from "../services/api";
+import { toISODate } from "../utils/dateText";
 
 export const AdminData = createContext(null);
 export const Loading = createContext(null);
+
+const emptyData = {
+  adminName: "",
+  totalEmployees: 0,
+  employeesThisMonth: 0,
+  activeProjects: 0,
+  projectsThisMonth: 0,
+  openTasks: 0,
+  overdue: 0,
+  leaveRequestsNum: 0,
+  leaveRequests: [],
+  LeaveRequest: [],
+  announcements: [],
+  departments: [],
+  activities: [],
+};
+
 function AdminDashboard() {
-  let [loading, setLoading] = useState(true);
-  const [adminData, setAdminData] = useState({
-    activities: [
-      {
-        id: 1,
-        name: "Ziad",
-        action: "New employee added to the system",
-        time: "10 minutes ago",
-      },
-      {
-        id: 2,
-        name: "Ziad",
-        action: "Project status updated",
-        time: "30 minutes ago",
-      },
-      {
-        id: 3,
-        name: "Ziad",
-        action: "Leave request approved",
-        time: "1 hour ago",
-      },
-      {
-        id: 4,
-        name: "Ziad",
-        action: "New department created",
-        time: "3 hours ago",
-      },
-    ],
+  const [loading, setLoading] = useState(true);
+  const [adminData, setAdminData] = useState(emptyData);
+  const [showAddEmployeeModal, setShowAddEmployeeModal] = useState(false);
+  const [showPostAnnouncementModal, setShowPostAnnouncementModal] = useState(false);
 
-    announcements: [
-      {
-        id: 1,
-        announce: "Company monthly meeting scheduled for next Monday.",
-        time: "2 hours ago",
-      },
-      {
-        id: 2,
-        announce: "New employee attendance policy announced.",
-        time: "1 day ago",
-      },
-      {
-        id: 3,
-        announce: "Annual performance reviews will start next month.",
-        time: "3 days ago",
-      },
-    ],
-
-    totalEmployees: 120,
-    employeesThisMonth: 8,
-
-    activeProjects: 15,
-    projectsThisMonth: 4,
-    leaveRequests: [
-      {
-        id: 1,
-        Name: "Ahmed Mohamed",
-        type: "Annual Leave",
-        time: "2 days ago",
-        status: "Pending",
-      },
-      {
-        id: 2,
-        Name: "Sara Ali",
-        type: "Sick Leave",
-        time: "5 hours ago",
-        status: "Approved",
-      },
-      {
-        id: 3,
-        Name: "Omar Hassan",
-        type: "Emergency Leave",
-        time: "1 day ago",
-        status: "Pending",
-      },
-      {
-        id: 4,
-        Name: "Mona Adel",
-        type: "Annual Leave",
-        time: "3 days ago",
-        status: "Rejected",
-      },
-      {
-        id: 5,
-        Name: "Youssef Ahmed",
-        type: "Sick Leave",
-        time: "4 hours ago",
-        status: "Pending",
-      },
-    ],
-    leaveRequestsNum: 7,
-
-    openTasks: 24,
-    overdue: 5,
-
-    departments: [
-      {
-        id: 1,
-        Name: "Human Resources",
-        percentage: 85,
-        num: 12,
-      },
-      {
-        id: 2,
-        Name: "Development",
-        percentage: 70,
-        num: 35,
-      },
-      {
-        id: 3,
-        Name: "Marketing",
-        percentage: 60,
-        num: 18,
-      },
-      {
-        id: 4,
-        Name: "Finance",
-        percentage: 90,
-        num: 10,
-      },
-    ],
-
-    LeaveRequest: [
-      {
-        id: 1,
-        Name: "Ahmed Mohamed",
-        type: "Annual Leave",
-        time: "2 days ago",
-        status: "Pending",
-      },
-      {
-        id: 2,
-        Name: "Sara Ali",
-        type: "Sick Leave",
-        time: "5 hours ago",
-        status: "Approved",
-      },
-      {
-        id: 3,
-        Name: "Omar Hassan",
-        type: "Emergency Leave",
-        time: "1 day ago",
-        status: "Pending",
-      },
-      {
-        id: 4,
-        Name: "Mona Adel",
-        type: "Annual Leave",
-        time: "3 days ago",
-        status: "Rejected",
-      },
-    ],
-
-    adminName: "Ziad",
-  });
+  const loadData = () =>
+    api
+      .get("/dashboard/admin")
+      .then((res) => setAdminData(res.data))
+      .catch((err) => console.error(err.message))
+      .finally(() => setLoading(false));
 
   useEffect(() => {
-    const getAdminData = async () => {
-      try {
-        const response = await fetch("");
-
-        if (!response.ok) {
-          throw new Error("Failed.");
-        }
-
-        const result = await response.json();
-
-        setAdminData(result);
-      } catch (error) {
-        // handleError(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    getAdminData();
+    loadData();
   }, []);
 
-  const [showAddEmployeeModal, setShowAddEmployeeModal] = useState(false);
-  const [showPostAnnouncementModal, setShowPostAnnouncementModal] =
-    useState(false);
-
-  const onCloseAddEmployee = () => {
-    setShowAddEmployeeModal(false);
-  };
-
-  const onSubmitAddEmployee = (formData) => {
+  const onSubmitAddEmployee = async (data) => {
+    const { name, email, jobTitle, department, role, status, phone } = data;
     try {
-      console.log("New Employee Data: ", formData);
-
+      const res = await api.post("/users", {
+        name,
+        email,
+        jobTitle,
+        department,
+        role,
+        status,
+        phone,
+        startDate: toISODate(data.startDate),
+      });
       setShowAddEmployeeModal(false);
-    } catch (e) {
-      console.log(e.message);
+      loadData();
+      Swal.fire("Employee created", `Temporary password: ${res.temporaryPassword}`, "success");
+    } catch (err) {
+      Swal.fire("Error", err.message, "error");
     }
   };
 
-  const addEmployee = () => {
-    setShowAddEmployeeModal(true);
-  };
-
-  const onClosePostAnnouncement = () => {
-    setShowPostAnnouncementModal(false);
-  };
-
-  const onSubmitPostAnnouncement = (formData) => {
+  const onSubmitPostAnnouncement = async (data) => {
+    if (data.status === "draft") {
+      Swal.fire("Drafts are not supported yet", "", "info");
+      return;
+    }
     try {
-      console.log("New Announcement Data: ", formData);
-
-      setShowPostAnnouncementModal(false);
-    } catch (e) {
-      console.log(e.message);
+      await api.post("/announcements", {
+        title: data.title,
+        content: data.content,
+        isImportant: data.isImportant,
+        department: data.audience === "All employees" ? "All" : data.audience,
+      });
+      loadData();
+    } catch (err) {
+      Swal.fire("Error", err.message, "error");
     }
   };
 
-  const postAnnouncement = () => {
-    setShowPostAnnouncementModal(true);
-  };
   return (
     <AdminData.Provider value={adminData}>
       <Loading.Provider value={loading}>
         <div className="flex flex-col gap-4">
           <AdminOverview
-            addEmployee={addEmployee}
-            postAnnouncement={postAnnouncement}
+            addEmployee={() => setShowAddEmployeeModal(true)}
+            postAnnouncement={() => setShowPostAnnouncementModal(true)}
           />
           <OverviewCards />
           <Insights />
@@ -241,14 +98,14 @@ function AdminDashboard() {
 
           {showAddEmployeeModal && (
             <AddEmployeeModal
-              onClose={onCloseAddEmployee}
+              onClose={() => setShowAddEmployeeModal(false)}
               onSubmit={onSubmitAddEmployee}
             />
           )}
           {showPostAnnouncementModal && (
             <CreateAnnouncementModal
               isOpen
-              onClose={onClosePostAnnouncement}
+              onClose={() => setShowPostAnnouncementModal(false)}
               onSave={onSubmitPostAnnouncement}
             />
           )}
