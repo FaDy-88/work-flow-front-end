@@ -228,10 +228,12 @@ function TaskDetailsForm({ task }) {
 
 function TaskDetails() {
   const { taskId } = useParams();
-  const { tasks } = useTasks();
+  const { tasks, loading } = useTasks();
   const base = useRoleBase();
 
   const task = tasks.find((t) => t.code === taskId || String(t.id) === taskId);
+
+  if (!task && loading) return <p className="p-6 text-gray-500">Loading...</p>;
 
   if (!task) {
     return (

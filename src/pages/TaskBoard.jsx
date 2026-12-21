@@ -13,7 +13,7 @@ const emptyBox =
 
 function TaskBoard() {
   const { user: currentUser } = useAuth();
-  const { tasks, addTask, editTask, deleteTask } = useTasks();
+const { tasks, projects, members, addTask, editTask, deleteTask } = useTasks();
 
   const canManage =
     currentUser.role === "Manager" || currentUser.role === "Admin";
@@ -102,20 +102,24 @@ function TaskBoard() {
         </div>
       )}
 
-      {isCreateOpen && (
-        <CreateTaskModal
-          onClose={() => setIsCreateOpen(false)}
-          onSave={addTask}
-        />
-      )}
+{isCreateOpen && (
+  <CreateTaskModal
+    projects={projects}
+    members={members}
+    onClose={() => setIsCreateOpen(false)}
+    onSave={addTask}
+  />
+)}
 
-      {editingTask && (
-        <EditTaskModal
-          task={editingTask}
-          onClose={() => setEditingTask(null)}
-          onSave={editTask}
-        />
-      )}
+{editingTask && (
+  <EditTaskModal
+    task={editingTask}
+    projects={projects}
+    members={members}
+    onClose={() => setEditingTask(null)}
+    onSave={editTask}
+  />
+)}
     </div>
   );
 }
