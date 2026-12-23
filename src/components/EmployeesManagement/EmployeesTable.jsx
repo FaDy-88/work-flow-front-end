@@ -1,4 +1,4 @@
-import { FiEdit2, FiShield, FiUserX } from "react-icons/fi";
+import { FiEdit2, FiKey, FiShield, FiUserX } from "react-icons/fi";
 
 const STATUS_BADGE = {
   Active:
@@ -21,6 +21,7 @@ const EmployeesTable = ({
   onEdit,
   onOpenChangeRole,
   onDeactivate,
+  onResetPassword,
 }) => {
   return (
     <>
@@ -117,6 +118,15 @@ const EmployeesTable = ({
                       >
                         <FiShield className="h-4 w-4" />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => onResetPassword(emp)}
+                        title="Reset password"
+                        aria-label="Reset password"
+                        className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
+                      >
+                        <FiKey />
+                      </button>
                       {emp.status !== "Inactive" && (
                         <button
                           type="button"
@@ -197,6 +207,13 @@ const EmployeesTable = ({
                   className="flex-1 cursor-pointer rounded-lg bg-indigo-600 py-1.5 text-xs font-medium text-white"
                 >
                   Change role
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onResetPassword(emp)}
+                  className="flex-1 cursor-pointer rounded-lg bg-indigo-600 py-1.5 text-xs font-medium text-white"
+                >
+                  Reset password
                 </button>
               </div>
             )}

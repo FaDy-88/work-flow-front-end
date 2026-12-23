@@ -91,6 +91,22 @@ const EmployeesMangement = ({ currentUser }) => {
     }
   };
 
+  const handleResetPassword = async (emp) => {
+    const result = await Swal.fire({
+      title: "Reset password?",
+      text: `${emp.name} will be signed out and get a temporary password.`,
+      icon: "warning",
+      showCancelButton: true,
+    });
+    if (!result.isConfirmed) return;
+    try {
+      const res = await api.patch(`/users/${emp.id}/reset-password`, {});
+      Swal.fire("Password reset", `Temporary password: ${res.temporaryPassword}`, "success");
+    } catch (err) {
+      showError(err);
+    }
+  };
+
   const handleDeactivateEmployee = async (emp) => {
     const result = await Swal.fire({
       title: "Deactivate employee?",
@@ -211,6 +227,7 @@ const EmployeesMangement = ({ currentUser }) => {
             }
             onOpenChangeRole={(emp) => setRoleModalEmployee(emp)}
             onDeactivate={handleDeactivateEmployee}
+            onResetPassword={handleResetPassword}
           />
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-base-100 p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">

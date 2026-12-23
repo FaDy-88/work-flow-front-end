@@ -1,11 +1,17 @@
 import BoardCard from "./BoardCard";
 
-function BoardColumn({ status, tasks, canManage, onEdit, onDelete }) {
+function BoardColumn({ status, tasks, canManage, onEdit, onDelete, onMove }) {
   const headingId = `column-${status.name.replace(/\s+/g, "-").toLowerCase()}`;
 
   return (
     <section
       aria-labelledby={headingId}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData("application/x-task");
+        if (id) onMove(id, status.name);
+      }}
       className="min-w-0 rounded-xl bg-board p-2.5"
     >
       <header className="flex items-center justify-between px-1.5 pb-2.5 pt-1">

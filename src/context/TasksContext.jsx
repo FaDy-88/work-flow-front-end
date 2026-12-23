@@ -27,7 +27,7 @@ const toTask = (t) => ({
 const showError = (err) => Swal.fire("Error", err.message, "error");
 
 function TasksProvider({ children }) {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { pathname } = useLocation();
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -35,7 +35,9 @@ function TasksProvider({ children }) {
   const [loadedPath, setLoadedPath] = useState("");
 
   useEffect(() => {
-    if (!token) return;
+    // only these pages use this context
+    const needsData = /\/(board|tasks\/[^/]+|manager\/dashboard)\/?$/.test(pathname);
+    if (!token || !needsData) return;
     let cancelled = false;
 
     Promise.all([
@@ -113,6 +115,23 @@ function TasksProvider({ children }) {
     }
   };
 
+  // Move the card first, then save. Put it back if the request fails.
+  const moveTask = async (id, status) => {
+    const before = tasks.find((t) => t.id === id);
+    if (!before || before.status === status) return;
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
+    try {
+      const res =
+        user.role === "Employee"
+          ? await api.patch(`/tasks/${id}/my-progress`, { status })
+          : await api.patch(`/tasks/${id}`, { status });
+      replaceTask(id, res.data);
+    } catch (err) {
+      setTasks((prev) => prev.map((t) => (t.id === id ? before : t)));
+      showError(err);
+    }
+  };
+
   const deleteTask = async (id) => {
     try {
       await api.delete(`/tasks/${id}`);
@@ -126,7 +145,7 @@ function TasksProvider({ children }) {
 
   return (
     <TasksContext.Provider
-      value={{ tasks, projects, members, loading, addTask, editTask, deleteTask, updateMyTask, addComment }}
+      value={{ tasks, projects, members, loading, addTask, editTask, deleteTask, updateMyTask, addComment, moveTask }}
     >
       {children}
     </TasksContext.Provider>

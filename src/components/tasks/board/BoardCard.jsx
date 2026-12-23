@@ -18,7 +18,10 @@ function BoardCard({ task, canManage, onEdit, onDelete }) {
   useDismiss(menuRef, menuOpen, () => setMenuOpen(false));
 
   return (
-    <li className="group relative rounded-xl border border-gray-200 bg-base-100 p-3.5 shadow-sm transition-shadow hover:border-gray-300 hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand">
+    <li
+      draggable
+      onDragStart={(e) => e.dataTransfer.setData("application/x-task", task.id)}
+      className="group relative cursor-grab active:cursor-grabbing rounded-xl border border-gray-200 bg-base-100 p-3.5 shadow-sm transition-shadow hover:border-gray-300 hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand">
       <div className="flex items-start justify-between gap-2">
         <Link
           to={`${base}/tasks/${task.code}`}

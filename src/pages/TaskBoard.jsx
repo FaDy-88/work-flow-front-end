@@ -13,7 +13,7 @@ const emptyBox =
 
 function TaskBoard() {
   const { user: currentUser } = useAuth();
-const { tasks, projects, members, addTask, editTask, deleteTask } = useTasks();
+const { tasks, projects, members, addTask, editTask, deleteTask, moveTask } = useTasks();
 
   const canManage =
     currentUser.role === "Manager" || currentUser.role === "Admin";
@@ -97,6 +97,7 @@ const { tasks, projects, members, addTask, editTask, deleteTask } = useTasks();
               canManage={canManage}
               onEdit={setEditingTask}
               onDelete={handleDelete}
+              onMove={moveTask}
             />
           ))}
         </div>
