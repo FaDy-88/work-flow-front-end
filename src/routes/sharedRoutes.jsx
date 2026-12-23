@@ -4,6 +4,9 @@ import ProjectDetails from "../pages/ProjectDetails";
 import TasksList from "../pages/TasksList";
 import TaskDetails from "../pages/TaskDetails";
 import TaskBoard from "../pages/TaskBoard";
+import Calendar from "../pages/Calendar";
+import Reports from "../pages/Reports";
+import Team from "../pages/Team";
 import SettingsLayout from "../pages/settings/SettingsLayout";
 import ProfileSettings from "../pages/settings/ProfileSettings";
 import NotificationSettings from "../pages/settings/NotificationSettings";
@@ -28,6 +31,9 @@ export const workRoutes = (
     <Route path="board" element={<TaskBoard />} />
     <Route path="leave-requests" element={<LeaveRequestsRoute />} />
     <Route path="announcements" element={<AnnouncementsRoute />} />
+    <Route path="calendar" element={<Calendar />} />
+    <Route path="team" element={<Team />} />
+    <Route path="reports" element={<Reports />} />
     <Route path="settings" element={<SettingsLayout />}>
       <Route index element={<Navigate to="profile" replace />} />
       <Route path="profile" element={<ProfileSettings />} />

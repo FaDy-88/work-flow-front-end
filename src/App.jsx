@@ -4,6 +4,7 @@ import { useAuth } from "./context/AuthContext";
 import TasksProvider from "./context/TasksContext";
 import LogIn from "./pages/LogIn";
 import SignUp from "./pages/SignUp";
+import Landing from "./pages/Landing";
 import NotFound from "./pages/NotFound";
 import GuestLayout from "./Layouts/GuestLayout";
 import PrivateLayout from "./Layouts/PrivateLayout";
@@ -14,7 +15,7 @@ import { homePath, roleBase } from "./utils/paths";
 
 function HomeRedirect() {
   const { user } = useAuth();
-  return <Navigate to={user ? homePath(user.role) : "/login"} replace />;
+  return user ? <Navigate to={homePath(user.role)} replace /> : <Landing />;
 }
 
 function SettingsRedirect() {

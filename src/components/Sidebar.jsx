@@ -5,6 +5,9 @@ import {
   HiOutlineCheck,
   HiOutlineCalendar,
   HiOutlineMegaphone,
+  HiOutlineCalendarDays,
+  HiOutlineUserGroup,
+  HiOutlineChartBar,
   HiOutlineUsers,
 } from "react-icons/hi2";
 import ProfilePhoto from "./ProfilePhoto";
@@ -21,6 +24,9 @@ const reviewerLinks = [
   { label: "Tasks", icon: HiOutlineCheck, to: "tasks" },
   { label: "Leave Requests", icon: HiOutlineCalendar, to: "leave-requests" },
   { label: "Announcements", icon: HiOutlineMegaphone, to: "announcements" },
+  { label: "Calendar", icon: HiOutlineCalendarDays, to: "calendar" },
+  { label: "Team", icon: HiOutlineUserGroup, to: "team" },
+  { label: "Reports", icon: HiOutlineChartBar, to: "reports" },
 ];
 
 const linksByRole = {
@@ -36,6 +42,8 @@ const linksByRole = {
       to: "leave-requests",
     },
     { label: "Announcements", icon: HiOutlineMegaphone, to: "announcements" },
+    { label: "Calendar", icon: HiOutlineCalendarDays, to: "calendar" },
+    { label: "Team", icon: HiOutlineUserGroup, to: "team" },
   ],
 };
 
@@ -71,7 +79,7 @@ function Sidebar({ isOpen, onClose }) {
           </span>
         </div>
 
-        <nav className="flex flex-col gap-1 px-3 pb-4 pt-2 lg:py-4">
+        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto px-3 pb-4 pt-2 lg:py-4">
           {links.map(({ label, icon: Icon, to }) => {
             const isBoardPage = to === "tasks" && pathname.includes("/board");
 
