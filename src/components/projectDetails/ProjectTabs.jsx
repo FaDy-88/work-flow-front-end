@@ -1,4 +1,4 @@
-const tabs = ["Overview", "Tasks", "Team", "Activity"];
+const tabs = ["Overview", "Tasks", "Team"];
 
 const ProjectTabs = ({ activeTab, onTabChange }) => {
   return (

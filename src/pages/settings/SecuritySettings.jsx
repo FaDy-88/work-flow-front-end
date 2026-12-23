@@ -14,6 +14,7 @@ import {
 } from "../../utils/validation";
 
 const schema = {
+  currentPassword: [required("Enter your current password.")],
   newPassword: [
     required("Choose a new password."),
     minLength(8, "Use at least 8 characters."),
@@ -27,17 +28,17 @@ const schema = {
   ],
 };
 
-const empty = { newPassword: "", confirmPassword: "" };
+const empty = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
 function SecuritySettings() {
   const { changePassword, loading } = useAuth();
   const [done, setDone] = useState(false);
   const form = useForm({ initialValues: empty, schema });
 
-  const submit = form.handleSubmit(async ({ newPassword, confirmPassword }) => {
+  const submit = form.handleSubmit(async ({ currentPassword, newPassword, confirmPassword }) => {
     if (loading) return;
     setDone(false);
-    const result = await changePassword(newPassword, confirmPassword);
+    const result = await changePassword(currentPassword, newPassword, confirmPassword);
     if (!result.ok) {
       form.setError(result.field ?? "form", result.error);
       return;
@@ -60,6 +61,12 @@ function SecuritySettings() {
 
       <div className="mt-5 max-w-md space-y-4">
         <FormError message={form.errors.form} />
+        <PasswordField
+          label="Current password"
+          required
+          autoComplete="current-password"
+          {...form.field("currentPassword")}
+        />
         <PasswordField
           label="New password"
           required

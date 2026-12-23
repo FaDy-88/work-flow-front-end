@@ -108,12 +108,12 @@ function AuthProvider({ children }) {
     } finally { setLoading(false); }
   }
 
-  async function changePassword(newPassword, confirmPassword) {
+  async function changePassword(currentPassword, newPassword, confirmPassword) {
     if (!token || !account) return { ok: false, error: "Please log in to change your password." };
     if (loading) return { ok: false, error: "Please wait for the current request." };
     setLoading(true);
     try {
-      const { data: result } = await updatePassword({ newPassword, confirmPassword }, token);
+      const { data: result } = await updatePassword({ currentPassword, newPassword, confirmPassword }, token);
       if (localStorage.getItem("token")) localStorage.setItem("token", result.data.token);
       else sessionStorage.setItem("token", result.data.token);
       setAuthToken(result.data.token);

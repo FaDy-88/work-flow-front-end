@@ -1,5 +1,7 @@
-import { FiPlus, FiEye, FiEdit2, FiTrash2 } from "react-icons/fi";
+import { FiPlus, FiEye, FiTrash2 } from "react-icons/fi";
+import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
+import useRoleBase from "../../hooks/useRoleBase";
 import Avatar from "../tasks/Avatar";
 
 const priorityStyles = {
@@ -28,6 +30,7 @@ const iconButton =
   "rounded-lg border border-gray-200 p-2 text-gray-500 hover:bg-gray-100";
 
 const TaskActions = ({ task, onDelete }) => {
+  const base = useRoleBase();
   const handleDelete = () => {
     Swal.fire({
       title: `Delete "${task.title}"?`,
@@ -48,12 +51,13 @@ const TaskActions = ({ task, onDelete }) => {
 
   return (
     <div className="flex gap-2">
-      <button className={iconButton} aria-label="View task">
+      <Link
+        to={`${base}/tasks/${task.code}`}
+        className={iconButton}
+        aria-label="Open task"
+      >
         <FiEye />
-      </button>
-      <button className={iconButton} aria-label="Edit task">
-        <FiEdit2 />
-      </button>
+      </Link>
       <button
         onClick={handleDelete}
         className="rounded-lg border border-red-200 bg-red-50 p-2 text-red-600 hover:bg-red-100 active:bg-red-200 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"

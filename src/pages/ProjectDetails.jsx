@@ -276,9 +276,14 @@ const ProjectDetails = () => {
             <TeamMembersList members={members} />
           </div>
         )}
-        {activeTab === "Tasks" && <p>Tasks content</p>}
-        {activeTab === "Team" && <p>Team content</p>}
-        {activeTab === "Activity" && <p>Activity content</p>}
+        {activeTab === "Tasks" && (
+          <ProjectTasksTable
+            tasks={tasks}
+            onAddClick={() => setIsTaskModalOpen(true)}
+            onDelete={handleDeleteTask}
+          />
+        )}
+        {activeTab === "Team" && <TeamMembersList members={members} />}
       </div>
 
       {isTaskModalOpen && (

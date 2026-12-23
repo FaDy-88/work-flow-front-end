@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { FormModal } from "../ui/Modal";
 import { SelectField, TextAreaField, TextField } from "../ui/fields";
 import useForm from "../../hooks/useForm";
@@ -10,33 +9,32 @@ import {
 import { minLength, notBefore, required } from "../../utils/validation";
 import { createId } from "../../utils/id";
 
-const LEAVE_BALANCES = {
-  "Annual leave": { remaining: 14, total: 21 },
-  "Sick leave": { remaining: 8, total: 10 },
-  Emergency: { remaining: 2, total: 3 },
+const BALANCE_KEYS = {
+  "Annual leave": "annual",
+  "Sick leave": "sick",
+  Emergency: "emergency",
 };
+const LEAVE_TYPES = [...Object.keys(BALANCE_KEYS), "Unpaid leave"];
 
-const withinBalance = (value, values) => {
-  const days = countWorkingDays(values.startDate, value);
-  const left = LEAVE_BALANCES[values.leaveType]?.remaining ?? 0;
-  return days > left
-    ? `You asked for ${days} days, but only ${left} are left.`
-    : "";
-};
-
-const schema = {
+const makeSchema = (remaining) => ({
   leaveType: [required("Choose a leave type.")],
   startDate: [required("Pick the first day of your leave.")],
   endDate: [
     required("Pick the last day of your leave."),
     notBefore("startDate", "The end date can’t be before the start date."),
-    withinBalance,
+    (value, values) => {
+      const days = countWorkingDays(values.startDate, value);
+      const left = remaining(values.leaveType);
+      return days > left
+        ? `You asked for ${days} days, but only ${left} are left.`
+        : "";
+    },
   ],
   reason: [
     required("Tell your manager why you need this leave."),
     minLength(10, "Add a bit more detail (at least 10 characters)."),
   ],
-};
+});
 
 const RequestLeaveModal = ({
   isOpen,
@@ -44,8 +42,11 @@ const RequestLeaveModal = ({
   onSubmitRequest,
   currentUser,
 }) => {
-  const [fileName, setFileName] = useState("");
-  const [fileError, setFileError] = useState("");
+  // Unpaid leave has no limit
+  const remaining = (type) => {
+    const balance = currentUser?.leaveBalance?.[BALANCE_KEYS[type]];
+    return balance ? balance.total - balance.used : Infinity;
+  };
   const form = useForm({
     initialValues: {
       leaveType: "Annual leave",
@@ -53,14 +54,14 @@ const RequestLeaveModal = ({
       endDate: "",
       reason: "",
     },
-    schema,
+    schema: makeSchema(remaining),
   });
 
   if (!isOpen) return null;
 
   const { leaveType, startDate, endDate } = form.values;
   const days = countWorkingDays(startDate, endDate);
-  const left = LEAVE_BALANCES[leaveType]?.remaining ?? 0;
+  const left = remaining(leaveType);
 
   const submit = form.handleSubmit((v) => {
     onSubmitRequest({
@@ -76,20 +77,9 @@ const RequestLeaveModal = ({
       submitted: formatShortDate(todayISO()),
       status: "Pending",
       reason: v.reason.trim(),
-      attachment: fileName,
     });
     onClose();
   });
-
-  const pickFile = (file) => {
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setFileError("The file must be smaller than 5 MB.");
-      return;
-    }
-    setFileError("");
-    setFileName(file.name);
-  };
 
   return (
     <FormModal
@@ -102,7 +92,7 @@ const RequestLeaveModal = ({
       <SelectField
         label="Leave type"
         required
-        options={Object.keys(LEAVE_BALANCES)}
+        options={LEAVE_TYPES}
         {...form.field("leaveType")}
       />
 
@@ -123,7 +113,7 @@ const RequestLeaveModal = ({
         <span>
           Remaining after request:{" "}
           <strong className="text-brand-fg">
-            {Math.max(0, left - days)} days
+            {left === Infinity ? "No limit" : `${Math.max(0, left - days)} days`}
           </strong>
         </span>
       </div>
@@ -135,28 +125,6 @@ const RequestLeaveModal = ({
         {...form.field("reason")}
       />
 
-      <div>
-        <span className="mb-1.5 block text-sm font-semibold text-gray-900">
-          Attach a document{" "}
-          <span className="font-normal text-gray-500">(optional)</span>
-        </span>
-        <label className="relative flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-gray-300 px-4 py-2.5 text-sm text-gray-600 transition-colors hover:border-brand has-focus-visible:outline-2 has-focus-visible:outline-brand">
-          <span className="truncate">{fileName || "No file selected"}</span>
-          <span className="shrink-0 rounded-lg border border-gray-200 bg-base-100 px-2.5 py-1 font-medium text-gray-700">
-            Browse
-          </span>
-          <input
-            type="file"
-            className="sr-only"
-            onChange={(e) => pickFile(e.target.files?.[0])}
-          />
-        </label>
-        {fileError && (
-          <p className="mt-1.5 text-sm text-red-600 dark:text-red-400">
-            {fileError}
-          </p>
-        )}
-      </div>
     </FormModal>
   );
 };
