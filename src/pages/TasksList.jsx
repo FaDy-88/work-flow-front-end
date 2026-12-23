@@ -1,3 +1,4 @@
+import Loader from "../components/ui/Loader";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import TasksToolbar from "../components/tasks/TasksToolbar";
@@ -266,10 +267,7 @@ const TasksList = () => {
 
       <div className="mt-6">
         {loading ? (
-          <div className={emptyBox} role="status">
-            <div aria-hidden="true" className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-brand border-t-transparent motion-reduce:animate-none" />
-            <p className="text-sm text-gray-500">Loading tasks...</p>
-          </div>
+          <Loader text="Loading tasks..." />
         ) : error ? (
           <div className={emptyBox}>
             <h3 className="text-lg font-semibold text-red-600">

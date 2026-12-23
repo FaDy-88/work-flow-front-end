@@ -1,3 +1,4 @@
+import Loader from "../components/ui/Loader";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FormError, SelectField, TextField } from "../components/ui/fields";
@@ -264,7 +265,7 @@ function TaskDetails() {
 
   const task = tasks.find((t) => t.code === taskId || String(t.id) === taskId);
 
-  if (!task && loading) return <p className="p-6 text-gray-500">Loading...</p>;
+  if (!task && loading) return <Loader text="Loading task..." />;
 
   if (!task) {
     return (

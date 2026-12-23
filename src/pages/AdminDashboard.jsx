@@ -1,3 +1,4 @@
+import Loader from "../components/ui/Loader";
 import { createContext, useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import AdminOverview from "./adminDashboardComponents/AdminOverview";
@@ -83,6 +84,8 @@ function AdminDashboard() {
       Swal.fire("Error", err.message, "error");
     }
   };
+
+  if (loading) return <Loader text="Loading dashboard..." />;
 
   return (
     <AdminData.Provider value={adminData}>

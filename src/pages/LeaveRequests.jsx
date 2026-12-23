@@ -1,3 +1,4 @@
+import Loader from "../components/ui/Loader";
 import { useEffect, useState } from "react";
 import { api } from "../services/api";
 import { formatShortDate } from "../utils/dateText";
@@ -38,11 +39,13 @@ const LeaveRequests = ({ currentUser }) => {
 
   const [requests, setRequests] = useState([]);
 
+  const [loading, setLoading] = useState(true);
   const loadRequests = () =>
     api
       .get("/leaves?limit=100")
       .then((res) => setRequests(res.data.map(toRequest)))
-      .catch(showError);
+      .catch(showError)
+      .finally(() => setLoading(false));
 
   useEffect(() => {
     loadRequests();
@@ -98,6 +101,8 @@ const LeaveRequests = ({ currentUser }) => {
 
   const handleCancelRequest = (id) =>
     send(api.delete(`/leaves/${id}`), "Request cancelled");
+
+  if (loading) return <Loader text="Loading leave requests..." />;
 
   return (
     <div className="text-slate-900 dark:text-slate-100">

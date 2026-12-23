@@ -1,3 +1,4 @@
+import Loader from "../components/ui/Loader";
 import { createContext, useEffect, useState } from "react";
 import EmployeeOverview from "./EmployeeDashboard/EmployeeOverview";
 import EmployeeOverviewCards from "./EmployeeDashboard/EmployeeOverviewCards";
@@ -34,6 +35,8 @@ const EmployeeDashboard = () => {
       .catch((err) => console.error(err.message))
       .finally(() => setLoading(false));
   }, []);
+
+  if (loading) return <Loader text="Loading dashboard..." />;
 
   return (
     <EmployeeData.Provider value={employeeData}>

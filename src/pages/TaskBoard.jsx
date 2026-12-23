@@ -1,3 +1,4 @@
+import Loader from "../components/ui/Loader";
 import { useState } from "react";
 import TasksToolbar from "../components/tasks/TasksToolbar";
 import BoardColumn from "../components/tasks/board/BoardColumn";
@@ -13,7 +14,7 @@ const emptyBox =
 
 function TaskBoard() {
   const { user: currentUser } = useAuth();
-const { tasks, projects, members, addTask, editTask, deleteTask, moveTask } = useTasks();
+const { tasks, projects, members, addTask, editTask, deleteTask, moveTask, loading } = useTasks();
 
   const canManage =
     currentUser.role === "Manager" || currentUser.role === "Admin";
@@ -51,6 +52,8 @@ const { tasks, projects, members, addTask, editTask, deleteTask, moveTask } = us
       (!priority || task.priority === priority) &&
       (!assignee || task.assignee === assignee),
   );
+
+  if (loading && tasks.length === 0) return <Loader text="Loading board..." />;
 
   return (
     <div className="flex flex-col gap-4">

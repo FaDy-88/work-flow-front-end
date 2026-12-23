@@ -1,3 +1,4 @@
+import Loader from "../components/ui/Loader";
 import { useEffect, useState } from "react";
 import { api } from "../services/api";
 import { formatLongDate, toISODate } from "../utils/dateText";
@@ -22,11 +23,13 @@ const EmployeesMangement = ({ currentUser }) => {
 
   const [employees, setEmployees] = useState([]);
 
+  const [loading, setLoading] = useState(true);
   const loadEmployees = () =>
     api
       .get("/users?limit=100")
       .then((res) => setEmployees(res.data.map(toEmployee)))
-      .catch(showError);
+      .catch(showError)
+      .finally(() => setLoading(false));
 
   useEffect(() => {
     loadEmployees();
@@ -129,6 +132,8 @@ const EmployeesMangement = ({ currentUser }) => {
     setRoleFilter("All");
     setStatusFilter("All");
   };
+
+  if (loading) return <Loader text="Loading employees..." />;
 
   return (
     <div className="text-slate-900 dark:text-slate-100">

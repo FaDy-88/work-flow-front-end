@@ -1,3 +1,4 @@
+import Loader from "../components/ui/Loader";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { api } from "../services/api";
@@ -33,6 +34,7 @@ const Announcements = ({ currentUser }) => {
   const [announcements, setAnnouncements] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
 
+  const [loading, setLoading] = useState(true);
   const loadAnnouncements = () =>
     api
       .get("/announcements?limit=100")
@@ -43,7 +45,8 @@ const Announcements = ({ currentUser }) => {
           items.some((item) => item.id === id) ? id : (items[0]?.id ?? null),
         );
       })
-      .catch(showError);
+      .catch(showError)
+      .finally(() => setLoading(false));
 
   useEffect(() => {
     loadAnnouncements();
@@ -103,6 +106,8 @@ const Announcements = ({ currentUser }) => {
     setEditingItem(item);
     setIsModalOpen(true);
   };
+
+  if (loading) return <Loader text="Loading announcements..." />;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">

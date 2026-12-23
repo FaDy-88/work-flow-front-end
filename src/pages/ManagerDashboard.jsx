@@ -1,3 +1,4 @@
+import Loader from "../components/ui/Loader";
 import { useEffect, useState } from "react";
 import CreateTaskModal from "../components/tasks/CreateTaskModal";
 import { useAuth } from "../context/AuthContext";
@@ -117,6 +118,7 @@ function ManagerDashboard() {
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [dashboard, setDashboard] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [pendingLeaves, setPendingLeaves] = useState(0);
   const [reload, setReload] = useState(0);
 
@@ -124,7 +126,8 @@ function ManagerDashboard() {
     api
       .get("/dashboard/manager")
       .then((res) => setDashboard(res.data))
-      .catch((err) => console.error(err.message));
+      .catch((err) => console.error(err.message))
+      .finally(() => setLoading(false));
     api
       .get("/leaves?status=Pending")
       .then((res) => setPendingLeaves(res.meta.total))
@@ -160,6 +163,8 @@ function ManagerDashboard() {
 
   const pillClass = (name) =>
     `${pillBase} ${filter === name ? pillActive : pillIdle}`;
+
+  if (loading) return <Loader text="Loading dashboard..." />;
 
   return (
     <div className="flex flex-col gap-4">
