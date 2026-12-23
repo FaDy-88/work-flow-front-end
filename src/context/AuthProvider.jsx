@@ -11,7 +11,7 @@ import { setAuthToken } from "../services/api";
 function prepareUser(account) {
   return {
     ...account,
-    avatar: { initials: getInitials(account.name), bgColor: "bg-indigo-600", ...account.avatar },
+    avatar: { initials: getInitials(account.name), bgColor: "bg-brand", ...account.avatar },
     prefs: {
       taskAlerts: account.prefs?.taskAlerts ?? account.taskAlerts ?? true,
       deadlineAlerts: account.prefs?.deadlineAlerts ?? account.deadlineAlerts ?? true,

@@ -15,12 +15,12 @@ import {
 } from "../../utils/validation";
 
 const avatarColors = [
-  "bg-indigo-500",
+  "bg-brand",
   "bg-sky-500",
   "bg-emerald-500",
   "bg-pink-500",
   "bg-violet-500",
-  "bg-indigo-600",
+  "bg-brand",
 ];
 
 const notPastWithoutStart = (v, values) =>

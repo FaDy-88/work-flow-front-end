@@ -1,5 +1,5 @@
 const avatarColors = [
-  "bg-indigo-500",
+  "bg-brand",
   "bg-sky-500",
   "bg-emerald-500",
   "bg-amber-500",

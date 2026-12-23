@@ -37,7 +37,7 @@ function FilterSelect({ label, value, options, onChange }) {
       </select>
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute right-3 top-1/2 -trangray-y-1/2 text-xs ${
+        className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs ${
           active ? "text-brand-fg" : "text-gray-600"
         }`}
       >
@@ -62,7 +62,7 @@ function BoardToolbar({
         <FiSearch
           size={16}
           aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-1/2 -trangray-y-1/2 text-gray-500"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
         />
         <input
           type="text"

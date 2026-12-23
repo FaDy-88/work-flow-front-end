@@ -69,7 +69,7 @@ const RequestLeaveModal = ({
       employee: currentUser?.name || "Employee",
       avatar: currentUser?.avatar || {
         initials: "EM",
-        bgColor: "bg-indigo-600",
+        bgColor: "bg-brand",
       },
       leaveType: v.leaveType,
       startDate: v.startDate,

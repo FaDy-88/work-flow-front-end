@@ -1,7 +1,7 @@
 import { FiEdit2 } from "react-icons/fi";
 
 const statusStyles = {
-  Active: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+  Active: "bg-brand-soft text-brand-fg dark:bg-brand/15 dark:text-blue-300",
   "On Hold":
     "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
   Completed:

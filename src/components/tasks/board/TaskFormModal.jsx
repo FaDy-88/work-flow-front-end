@@ -55,7 +55,7 @@ function SelectField({ id, value, onChange, options, placeholder, required }) {
       </select>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-3 top-1/2 -trangray-y-1/2 text-xs text-gray-700"
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700"
       >
         ▾
       </span>

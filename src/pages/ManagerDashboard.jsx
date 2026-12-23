@@ -22,7 +22,7 @@ const priorityStyles = {
   Urgent: "bg-red-100 dark:text-red-400 dark:bg-red-500/15 dark:text-red-300",
   High: "bg-orange-100 text-amber-700 dark:bg-orange-500/15 dark:text-orange-300",
   Medium:
-    "dark:bg-blue-500/15 dark:text-blue-300 dark:bg-blue-500/15 dark:text-blue-300",
+    "dark:bg-brand/15 dark:text-blue-300 dark:bg-brand/15 dark:text-blue-300",
   Low: "bg-gray-100 text-gray-600",
 };
 
@@ -30,7 +30,7 @@ const statusStyles = {
   "In Progress":
     "dark:bg-orange-500/15 dark:text-orange-300 dark:bg-orange-500/15 dark:text-orange-300",
   Review:
-    "dark:bg-blue-500/15 dark:text-blue-300 dark:bg-blue-500/15 dark:text-blue-300",
+    "dark:bg-brand/15 dark:text-blue-300 dark:bg-brand/15 dark:text-blue-300",
   "To Do": "bg-gray-100 text-gray-700",
   Completed:
     "dark:bg-green-500/15 dark:text-green-300 dark:bg-green-500/15 dark:text-green-300",
@@ -40,7 +40,7 @@ const roleStyles = {
   Employee:
     "dark:bg-green-500/15 dark:text-green-300 dark:bg-green-500/15 dark:text-green-300",
   Manager:
-    "dark:bg-blue-500/15 dark:text-blue-300 dark:bg-blue-500/15 dark:text-blue-300",
+    "dark:bg-brand/15 dark:text-blue-300 dark:bg-brand/15 dark:text-blue-300",
 };
 
 const cardClass = "rounded-xl border border-gray-200 bg-base-100 shadow-sm";
@@ -54,7 +54,7 @@ const iconDelete = `${iconBtn} border-red-200 bg-red-50 text-red-500 hover:borde
 
 function Avatar({ name = "?" }) {
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-[11px] font-bold text-white">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">
       {getInitials(name)}
     </span>
   );

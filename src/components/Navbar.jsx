@@ -17,7 +17,7 @@ const pageTitles = [
   { path: "/:role/tasks", title: "Tasks List" },
   { path: "/:role/tasks/:taskId", title: "Task Details" },
   { path: "/:role/board", title: "Tasks Board" },
-  { path: "/:role/employees", title: "Employees Management" },
+  { path: "/:role/employees", title: "Employees" },
   { path: "/:role/leave-requests", title: "Leave Requests" },
   { path: "/:role/announcements", title: "Announcements" },
   { path: "/:role/calendar", title: "Calendar" },

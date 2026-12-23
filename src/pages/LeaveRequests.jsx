@@ -21,7 +21,7 @@ const shortDate = (value) => formatShortDate(value.slice(0, 10));
 const toRequest = (l) => ({
   id: l.id,
   employee: l.employee?.name ?? "Unknown",
-  avatar: { initials: getInitials(l.employee?.name ?? "?"), bgColor: "bg-indigo-600" },
+  avatar: { initials: getInitials(l.employee?.name ?? "?"), bgColor: "bg-brand" },
   leaveType: LABELS[l.type],
   startDate: shortDate(l.startDate),
   endDate: shortDate(l.endDate),
@@ -105,10 +105,10 @@ const LeaveRequests = ({ currentUser }) => {
   if (loading) return <Loader text="Loading leave requests..." />;
 
   return (
-    <div className="text-slate-900 dark:text-slate-100">
-      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+    <div className="text-gray-900">
+      <div className="space-y-4">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-gray-500">
             {isReviewer
               ? "Review and manage team leave requests"
               : "Your balance and request history"}
@@ -117,7 +117,7 @@ const LeaveRequests = ({ currentUser }) => {
           <button
             type="button"
             onClick={() => setIsRequestModalOpen(true)}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-hover"
           >
             <FiPlus className="h-4 w-4" />
             Request Leave
@@ -126,77 +126,77 @@ const LeaveRequests = ({ currentUser }) => {
 
         {/* Summary Cards */}
         {isReviewer ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-base-100 p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            <div className="rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xs">
+              <p className="text-xs font-medium text-gray-500">
                 Pending
               </p>
               <p className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">
                 {pendingCount}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-gray-500">
                 Awaiting your review
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-base-100 p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xs">
+              <p className="text-xs font-medium text-gray-500">
                 Approved
               </p>
               <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                 {approvedCount}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-gray-500">
                 This year
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-base-100 p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xs">
+              <p className="text-xs font-medium text-gray-500">
                 Rejected
               </p>
               <p className="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">
                 {rejectedCount}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-gray-500">
                 This year
               </p>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-base-100 p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            <div className="rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xs">
+              <p className="text-xs font-medium text-gray-500">
                 Annual Leave
               </p>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+              <p className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
                 {annual.total - annual.used} days
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-gray-500">
                 of {annual.total} remaining
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-base-100 p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xs">
+              <p className="text-xs font-medium text-gray-500">
                 Sick Leave
               </p>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+              <p className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
                 {sick.total - sick.used} days
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-gray-500">
                 of {sick.total} remaining
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-base-100 p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="rounded-2xl border border-gray-200 bg-base-100 p-5 shadow-xs">
+              <p className="text-xs font-medium text-gray-500">
                 Pending Requests
               </p>
               <p className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">
                 {pendingCount}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-gray-500">
                 Waiting for approval
               </p>
             </div>
@@ -205,7 +205,7 @@ const LeaveRequests = ({ currentUser }) => {
 
         {/* Filter Tabs (Reviewer) */}
         {isReviewer && (
-          <div className="inline-flex rounded-xl border border-slate-200 bg-base-100 p-1 dark:border-slate-800 dark:bg-slate-900">
+          <div className="inline-flex rounded-xl border border-gray-200 bg-base-100 p-1">
             {["Pending", "All", "History"].map((tab) => (
               <button
                 key={tab}
@@ -213,8 +213,8 @@ const LeaveRequests = ({ currentUser }) => {
                 onClick={() => setActiveTab(tab)}
                 className={`cursor-pointer rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
                   activeTab === tab
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    ? "bg-brand text-white"
+                    : "text-gray-600 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
                 {tab}

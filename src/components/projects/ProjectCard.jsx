@@ -5,7 +5,7 @@ import useRoleBase from "../../hooks/useRoleBase";
 import { getInitials } from "../../utils/initials";
 
 const statusStyles = {
-  Active: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+  Active: "bg-brand-soft text-brand-fg dark:bg-brand/15 dark:text-blue-300",
   "On Hold":
     "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
   Completed:
@@ -13,7 +13,7 @@ const statusStyles = {
 };
 
 const avatarColors = [
-  "bg-indigo-500",
+  "bg-brand",
   "bg-sky-500",
   "bg-emerald-500",
   "bg-amber-500",

@@ -15,7 +15,7 @@ function MainLayout({ children }) {
           onClose={() => setIsSidebarOpen(false)}
         />
         <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-base-200 p-4 sm:p-6">
-          {children ?? <Outlet />}
+          <div className="mx-auto w-full max-w-7xl">{children ?? <Outlet />}</div>
         </main>
       </div>
     </div>

@@ -11,7 +11,7 @@ const DEPARTMENTS = ["Engineering", "Delivery", "Design", "Quality", "IT"];
 const ROLES = ["Employee", "Manager", "Admin"];
 const STATUSES = ["Active", "On Leave", "Inactive"];
 const AVATAR_COLORS = [
-  "bg-indigo-600",
+  "bg-brand",
   "bg-emerald-600",
   "bg-pink-600",
   "bg-amber-600",

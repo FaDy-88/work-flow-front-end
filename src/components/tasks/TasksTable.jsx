@@ -10,7 +10,7 @@ const statusStyles = {
   "To Do": "bg-gray-100 text-gray-600",
   "In Progress":
     "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
-  Review: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+  Review: "bg-brand-soft text-brand-fg dark:bg-brand/15 dark:text-blue-300",
   Completed:
     "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300",
 };

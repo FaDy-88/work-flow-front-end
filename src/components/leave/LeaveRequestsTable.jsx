@@ -41,8 +41,8 @@ const LeaveRequestsTable = ({
 
   if (requests.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-base-100 p-10 text-center dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+      <div className="rounded-2xl border border-gray-200 bg-base-100 p-10 text-center">
+        <p className="text-sm font-medium text-gray-600">
           No leave requests found in this view.
         </p>
       </div>
@@ -52,10 +52,10 @@ const LeaveRequestsTable = ({
   return (
     <>
       {/* Desktop Table */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-base-100 shadow-xs md:block dark:border-slate-800 dark:bg-slate-900">
+      <div className="hidden overflow-x-auto rounded-2xl border border-gray-200 bg-base-100 shadow-xs md:block">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-100 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400">
+            <tr className="border-b border-gray-100 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">
               {isReviewer && <th className="px-5 py-3.5">Employee</th>}
               <th className="px-5 py-3.5">Leave Type</th>
               <th className="px-5 py-3.5">Start Date</th>
@@ -65,11 +65,11 @@ const LeaveRequestsTable = ({
               <th className="px-5 py-3.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-gray-100">
             {requests.map((item) => (
               <tr
                 key={item.id}
-                className="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                className="transition hover:bg-gray-50/70"
               >
                 {isReviewer && (
                   <td className="px-5 py-4">
@@ -79,23 +79,23 @@ const LeaveRequestsTable = ({
                       >
                         {item.avatar.initials}
                       </span>
-                      <span className="font-medium text-slate-900 dark:text-white">
+                      <span className="font-medium text-gray-900 dark:text-white">
                         {item.employee}
                       </span>
                     </div>
                   </td>
                 )}
 
-                <td className="px-5 py-4 font-medium text-slate-800 dark:text-slate-200">
+                <td className="px-5 py-4 font-medium text-gray-800">
                   {item.leaveType}
                 </td>
-                <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
+                <td className="px-5 py-4 text-gray-600">
                   {item.startDate}
                 </td>
-                <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
+                <td className="px-5 py-4 text-gray-600">
                   {item.endDate}
                 </td>
-                <td className="px-5 py-4 text-slate-500 dark:text-slate-400">
+                <td className="px-5 py-4 text-gray-500">
                   {item.submitted}
                 </td>
                 <td className="px-5 py-4">
@@ -127,7 +127,7 @@ const LeaveRequestsTable = ({
                         </button>
                       </div>
                     ) : (
-                      <span className="text-slate-400">—</span>
+                      <span className="text-gray-400">—</span>
                     )
                   ) : item.status === "Pending" ? (
                     <button
@@ -149,19 +149,19 @@ const LeaveRequestsTable = ({
         {requests.map((item) => (
           <div
             key={item.id}
-            className="rounded-2xl border border-slate-200 bg-base-100 p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-2xl border border-gray-200 bg-base-100 p-4 shadow-xs"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
                 {isReviewer && (
-                  <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  <p className="text-xs font-semibold text-brand-fg">
                     {item.employee}
                   </p>
                 )}
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                   {item.leaveType}
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-xs text-gray-500">
                   {item.startDate} – {item.endDate} · Submitted {item.submitted}
                 </p>
               </div>
@@ -175,7 +175,7 @@ const LeaveRequestsTable = ({
             </div>
 
             {isReviewer && item.status === "Pending" && (
-              <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+              <div className="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
                 <button
                   type="button"
                   onClick={() => onApprove(item.id)}
@@ -194,7 +194,7 @@ const LeaveRequestsTable = ({
             )}
 
             {!isReviewer && item.status === "Pending" && (
-              <div className="mt-3 border-t border-slate-100 pt-2.5 text-right dark:border-slate-800">
+              <div className="mt-3 border-t border-gray-100 pt-2.5 text-right">
                 <button
                   type="button"
                   onClick={() => handleCancelClick(item)}

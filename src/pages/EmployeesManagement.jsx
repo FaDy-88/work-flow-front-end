@@ -13,7 +13,7 @@ const toEmployee = (u) => ({
   ...u,
   jobTitle: u.jobTitle || "",
   startDate: u.startDate ? formatLongDate(u.startDate.slice(0, 10)) : "",
-  avatar: { initials: getInitials(u.name), bgColor: "bg-indigo-600" },
+  avatar: { initials: getInitials(u.name), bgColor: "bg-brand" },
 });
 
 const showError = (err) => Swal.fire("Error", err.message, "error");
@@ -145,11 +145,11 @@ const EmployeesMangement = ({ currentUser }) => {
   if (loading) return <Loader text="Loading employees..." />;
 
   return (
-    <div className="text-slate-900 dark:text-slate-100">
-      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+    <div className="text-gray-900">
+      <div className="space-y-4">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-gray-500">
             {isAdmin
               ? "Manage team members, roles, and account status"
               : "View company employee directory"}
@@ -161,7 +161,7 @@ const EmployeesMangement = ({ currentUser }) => {
               onClick={() =>
                 setFormModalState({ isOpen: true, mode: "add", employee: null })
               }
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-hover"
             >
               <FiPlus className="h-4 w-4" />
               Add Employee
@@ -170,22 +170,22 @@ const EmployeesMangement = ({ currentUser }) => {
         </div>
 
         {/* Search & Filters Bar */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-base-100 p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-base-100 p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
           {/* Search Input */}
           <div className="relative flex-1">
-            <FiSearch className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <FiSearch className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name or email..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pr-9 pl-10 text-sm text-slate-900 outline-none transition focus:border-indigo-600 focus:bg-base-100 dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:focus:border-indigo-500"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/60 py-2 pr-9 pl-10 text-sm text-gray-900 outline-none transition focus:border-brand focus:bg-base-100 dark:text-white"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:text-slate-600"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-gray-400 hover:text-gray-600"
               >
                 <FiX className="h-3.5 w-3.5" />
               </button>
@@ -197,7 +197,7 @@ const EmployeesMangement = ({ currentUser }) => {
             <select
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="cursor-pointer rounded-xl border border-slate-200 bg-base-100 px-3 py-2 text-xs font-medium text-slate-700 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="cursor-pointer rounded-xl border border-gray-200 bg-base-100 px-3 py-2 text-xs font-medium text-gray-700 outline-none focus:border-brand"
             >
               <option value="All">All Departments</option>
               <option value="Engineering">Engineering</option>
@@ -210,7 +210,7 @@ const EmployeesMangement = ({ currentUser }) => {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="cursor-pointer rounded-xl border border-slate-200 bg-base-100 px-3 py-2 text-xs font-medium text-slate-700 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="cursor-pointer rounded-xl border border-gray-200 bg-base-100 px-3 py-2 text-xs font-medium text-gray-700 outline-none focus:border-brand"
             >
               <option value="All">All Roles</option>
               <option value="Admin">Admin</option>
@@ -221,7 +221,7 @@ const EmployeesMangement = ({ currentUser }) => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="cursor-pointer rounded-xl border border-slate-200 bg-base-100 px-3 py-2 text-xs font-medium text-slate-700 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="cursor-pointer rounded-xl border border-gray-200 bg-base-100 px-3 py-2 text-xs font-medium text-gray-700 outline-none focus:border-brand"
             >
               <option value="All">All Statuses</option>
               <option value="Active">Active</option>
@@ -245,13 +245,13 @@ const EmployeesMangement = ({ currentUser }) => {
             onApprove={handleApprove}
           />
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-base-100 p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+          <div className="rounded-2xl border border-gray-200 bg-base-100 p-10 text-center shadow-xs">
+            <h3 className="text-base font-bold text-gray-900 dark:text-white">
               {searchQuery
                 ? `No results for "${searchQuery}"`
                 : "No employees match the selected filters"}
             </h3>
-            <p className="mx-auto mt-1.5 max-w-md text-xs text-slate-500 dark:text-slate-400">
+            <p className="mx-auto mt-1.5 max-w-md text-xs text-gray-500">
               We couldn&apos;t find any employees matching your search and
               filters. Try a different keyword or clear the filters.
             </p>
@@ -260,7 +260,7 @@ const EmployeesMangement = ({ currentUser }) => {
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                  className="cursor-pointer rounded-xl border border-gray-200 px-4 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
                 >
                   Clear search
                 </button>
@@ -268,7 +268,7 @@ const EmployeesMangement = ({ currentUser }) => {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="cursor-pointer rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                className="cursor-pointer rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover"
               >
                 Reset filters
               </button>
