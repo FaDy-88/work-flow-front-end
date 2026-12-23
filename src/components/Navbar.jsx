@@ -1,6 +1,7 @@
+import ProfilePhoto from "./ProfilePhoto";
 import { useEffect, useState } from "react";
 import { Link, matchPath, useLocation } from "react-router-dom";
-import { FaRegBell, FaUserCircle } from "react-icons/fa";
+import { FaRegBell } from "react-icons/fa";
 import { FiSearch, FiMenu } from "react-icons/fi";
 import logo from "../assets/Logo.jpeg";
 import NotificationsPanel from "./NotificationsPanel";
@@ -132,7 +133,7 @@ function Navbar({ onMenuClick }) {
           aria-label="Profile"
           className={`${navIconBtn} text-3xl text-gray-500 hover:text-gray-900`}
         >
-          <FaUserCircle />
+          <ProfilePhoto />
         </Link>
       </div>
 

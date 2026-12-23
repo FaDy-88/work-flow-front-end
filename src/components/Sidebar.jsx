@@ -7,7 +7,7 @@ import {
   HiOutlineMegaphone,
   HiOutlineUsers,
 } from "react-icons/hi2";
-import { FaUserCircle } from "react-icons/fa";
+import ProfilePhoto from "./ProfilePhoto";
 import { FiLogOut } from "react-icons/fi";
 import logo from "../assets/Logo.jpeg";
 import { useAuth } from "../context/AuthContext";
@@ -102,7 +102,7 @@ function Sidebar({ isOpen, onClose }) {
               onClick={onClose}
               className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-100"
             >
-              <FaUserCircle className="shrink-0 text-3xl text-gray-400" />
+              <ProfilePhoto />
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-semibold leading-tight text-gray-900">
                   {user.name}
