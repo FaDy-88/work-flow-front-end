@@ -68,17 +68,9 @@ function AdminDashboard() {
   };
 
   const onSubmitPostAnnouncement = async (data) => {
-    if (data.status === "draft") {
-      Swal.fire("Drafts are not supported yet", "", "info");
-      return;
-    }
     try {
-      await api.post("/announcements", {
-        title: data.title,
-        content: data.content,
-        isImportant: data.isImportant,
-        department: data.audience === "All employees" ? "All" : data.audience,
-      });
+      await api.post("/announcements", data);
+      setShowPostAnnouncementModal(false);
       loadData();
     } catch (err) {
       Swal.fire("Error", err.message, "error");

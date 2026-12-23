@@ -1,47 +1,39 @@
-const AnnouncementCard = ({ announcement, isSelected, onSelect }) => {
-  const { title, category, author, date, excerpt, isImportant, avatar } =
-    announcement;
+import { focusRing } from "../../styles/ui";
+
+const AnnouncementCard = ({ announcement, isSelected, isUnread, onSelect }) => {
+  const { title, audience, author, initials, date, content, isImportant } = announcement;
 
   return (
-    <div
+    <button
+      type="button"
       onClick={() => onSelect(announcement)}
-      className={`cursor-pointer rounded-xl border p-4 transition-all duration-200 ${
+      className={`flex w-full cursor-pointer items-start gap-3 rounded-2xl border p-4 text-left shadow-sm transition-colors ${focusRing} ${
         isSelected
-          ? "border-indigo-600 bg-indigo-50/40 shadow-xs dark:border-indigo-500 dark:bg-indigo-950/30"
-          : "border-slate-200 bg-base-100 hover:border-slate-300 hover:bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/60"
+          ? "border-brand bg-brand-soft"
+          : "border-gray-200 bg-base-100 hover:border-brand-border"
       }`}
     >
-      <div className="flex items-start gap-3.5">
-        {/* Avatar */}
-        <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${avatar.bgColor}`}
-        >
-          {avatar.initials}
-        </div>
-
-        {/* Content */}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-              {title}
-            </h3>
-            {isImportant && (
-              <span className="shrink-0 rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-950/80 dark:text-red-400">
-                Important
-              </span>
-            )}
-          </div>
-
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {category} · {author} · {date}
-          </p>
-
-          <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            {excerpt}
-          </p>
-        </div>
-      </div>
-    </div>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
+        {initials}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          {isUnread && <span aria-label="Unread" className="h-2 w-2 shrink-0 rounded-full bg-brand" />}
+          <span className={`min-w-0 flex-1 truncate text-sm text-gray-900 ${isUnread ? "font-bold" : "font-medium"}`}>
+            {title}
+          </span>
+          {isImportant && (
+            <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-300">
+              Important
+            </span>
+          )}
+        </span>
+        <span className="mt-1 block text-xs text-gray-500">
+          {audience} · {author} · {date}
+        </span>
+        <span className="mt-2 line-clamp-2 text-xs leading-relaxed text-gray-600">{content}</span>
+      </span>
+    </button>
   );
 };
 
