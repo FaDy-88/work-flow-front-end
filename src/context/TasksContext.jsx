@@ -87,6 +87,32 @@ function TasksProvider({ children }) {
     }
   };
 
+  const replaceTask = (id, data) =>
+    setTasks((prev) => prev.map((t) => (t.id === id ? toTask(data) : t)));
+
+  const updateMyTask = async (id, { status, checklist }) => {
+    try {
+      const res = await api.patch(`/tasks/${id}/my-progress`, {
+        status,
+        completedItems: checklist.filter((c) => c.completed).map((c) => c.id),
+      });
+      replaceTask(id, res.data);
+    } catch (err) {
+      showError(err);
+    }
+  };
+
+  const addComment = async (id, text) => {
+    try {
+      const res = await api.post(`/tasks/${id}/comments`, { text });
+      replaceTask(id, res.data);
+      return true;
+    } catch (err) {
+      showError(err);
+      return false;
+    }
+  };
+
   const deleteTask = async (id) => {
     try {
       await api.delete(`/tasks/${id}`);
@@ -100,7 +126,7 @@ function TasksProvider({ children }) {
 
   return (
     <TasksContext.Provider
-      value={{ tasks, projects, members, loading, addTask, editTask, deleteTask }}
+      value={{ tasks, projects, members, loading, addTask, editTask, deleteTask, updateMyTask, addComment }}
     >
       {children}
     </TasksContext.Provider>

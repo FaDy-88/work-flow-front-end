@@ -32,7 +32,8 @@ function TaskDetailsForm({ task }) {
   const navigate = useNavigate();
   const base = useRoleBase();
   const { user } = useAuth();
-  const { editTask, deleteTask } = useTasks();
+  const { editTask, deleteTask, updateMyTask, addComment } = useTasks();
+  const [commentText, setCommentText] = useState("");
   const canManage = user.role !== "Employee";
   const [checklist, setChecklist] = useState(task.checklist || []);
   const comments = task.comments || [];
@@ -57,7 +58,17 @@ function TaskDetailsForm({ task }) {
       ),
     );
 
+  const sendComment = async () => {
+    const text = commentText.trim();
+    if (text && (await addComment(task.id, text))) setCommentText("");
+  };
+
   const save = form.handleSubmit((values) => {
+    if (!canManage) {
+      updateMyTask(task.id, { status: values.status, checklist });
+      goBack();
+      return;
+    }
     editTask(task.id, {
       ...values,
       assignee: values.assignee.trim(),
@@ -198,6 +209,26 @@ function TaskDetailsForm({ task }) {
               <p className="text-sm text-gray-400">No comments yet.</p>
             )}
           </div>
+          <div className="mt-3 flex gap-2">
+            <input
+              type="text"
+              aria-label="Add a comment"
+              placeholder="Write a comment..."
+              maxLength={1000}
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  sendComment();
+                }
+              }}
+              className="input input-bordered min-w-0 flex-1"
+            />
+            <button type="button" onClick={sendComment} className={btnPrimary}>
+              Send
+            </button>
+          </div>
         </section>
 
         <div className="mt-8 flex flex-wrap justify-end gap-2">
@@ -240,8 +271,7 @@ function TaskDetails() {
       <div className="mx-auto max-w-md rounded-xl border border-dashed border-gray-300 bg-base-100 px-6 py-14 text-center">
         <h1 className="text-lg font-semibold text-gray-900">Task not found</h1>
         <p className="mt-2 text-sm text-gray-500">
-          It may have been deleted, or the page was refreshed (tasks aren’t
-          saved yet).
+          It may have been deleted, or you don’t have access to it.
         </p>
         <Link to={`${base}/tasks`} className={`${btnPrimary} mt-5 px-4 py-2.5`}>
           Back to tasks
