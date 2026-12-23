@@ -22,6 +22,7 @@ const EmployeesTable = ({
   onOpenChangeRole,
   onDeactivate,
   onResetPassword,
+  onApprove,
 }) => {
   return (
     <>
@@ -118,6 +119,15 @@ const EmployeesTable = ({
                       >
                         <FiShield className="h-4 w-4" />
                       </button>
+                      {emp.approved === false && (
+                        <button
+                          type="button"
+                          onClick={() => onApprove(emp)}
+                          className="cursor-pointer rounded-lg bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                        >
+                          Approve
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => onResetPassword(emp)}
@@ -208,6 +218,15 @@ const EmployeesTable = ({
                 >
                   Change role
                 </button>
+                {emp.approved === false && (
+                  <button
+                    type="button"
+                    onClick={() => onApprove(emp)}
+                    className="flex-1 cursor-pointer rounded-lg bg-emerald-600 py-1.5 text-xs font-medium text-white"
+                  >
+                    Approve
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onResetPassword(emp)}

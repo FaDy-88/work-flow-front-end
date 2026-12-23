@@ -94,6 +94,15 @@ const EmployeesMangement = ({ currentUser }) => {
     }
   };
 
+  const handleApprove = async (emp) => {
+    try {
+      await api.patch(`/users/${emp.id}/approve`, {});
+      await loadEmployees();
+    } catch (err) {
+      showError(err);
+    }
+  };
+
   const handleResetPassword = async (emp) => {
     const result = await Swal.fire({
       title: "Reset password?",
@@ -233,6 +242,7 @@ const EmployeesMangement = ({ currentUser }) => {
             onOpenChangeRole={(emp) => setRoleModalEmployee(emp)}
             onDeactivate={handleDeactivateEmployee}
             onResetPassword={handleResetPassword}
+            onApprove={handleApprove}
           />
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-base-100 p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
